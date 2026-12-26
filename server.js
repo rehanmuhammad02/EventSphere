@@ -7,12 +7,13 @@ const path = require('path');
 const cors = require('cors');
 const session = require('express-session');
 const { MongoStore } = require('connect-mongo');
-const passport = require('./Config/passport');
+const passport = require('./config/passport');
 const authController = require('./Controllers/authController');
 
 const app = express();
 const MONGO_URL = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/eventsphere';
 
+app.set('trust proxy', 1); // Vercel proxy ke liye zaroori hai
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'Views'));
 
@@ -24,17 +25,21 @@ const payRoutes = require('./Routes/paymentRoutes');
 app.use('/payments/safepay', payRoutes.callback);
 
 app.use(express.static(path.join(__dirname, 'Public')));
-app.use('/uploads', express.static('uploads'));
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 const SESSION_IDLE_MS = (Number(process.env.SESSION_IDLE_MINUTES) || 30) * 60 * 1000;
 
 app.use(session({
-  secret: 'eventsphere_secret_key_2026',
+  secret: process.env.SESSION_SECRET || 'eventsphere_secret_key_2026',
   resave: false,
   saveUninitialized: false,
   store: MongoStore.create({ mongoUrl: MONGO_URL, ttl: SESSION_IDLE_MS / 1000, autoRemove: 'native' }), // server restart par bhi login rahega
   rolling: true,
-  cookie: { httpOnly: true, sameSite: 'lax' }
+  cookie: {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production'
+  }
 }));
 
 app.use(passport.initialize()); // session ke baad
@@ -112,10 +117,14 @@ const PORT = process.env.PORT || 5000;
 mongoose.connect(MONGO_URL)
   .then(() => {
     console.log('MongoDB Connected to eventsphere');
-    app.listen(PORT, () => {
-      console.log(`Server running on http://localhost:${PORT}`);
-    });
+    if (!process.env.VERCEL) {
+      app.listen(PORT, () => {
+        console.log(`Server running on http://localhost:${PORT}`);
+      });
+    }
   })
   .catch((err) => {
     console.log('DB Connection Error:', err.message);
   });
+
+module.exports = app;
