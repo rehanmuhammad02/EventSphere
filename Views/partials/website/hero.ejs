@@ -1,0 +1,94 @@
+<%
+  var sty = function (v) { return v ? 'style="' + String(v).replace(/"/g, '&quot;') + '"' : ''; };
+  var heroEvents = (typeof upcomingEvents !== 'undefined' && upcomingEvents && upcomingEvents.length) ? upcomingEvents : [];
+  var utcDay = function (d) { return new Date(d).toLocaleDateString('en-GB', { day: '2-digit', timeZone: 'UTC' }); };
+  var utcMon = function (d) { return new Date(d).toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }).toUpperCase(); };
+  var nowMs = Date.now();
+  var nextEvent = heroEvents.slice().sort(function (a, b) { return new Date(a.startDate) - new Date(b.startDate); })
+    .filter(function (e) { return new Date(e.startDate).getTime() > nowMs; })[0] || null;
+  var pillImg = (heroEvents[0] && heroEvents[0].bannerImage) || '/assets/img/hero-bg.jpg';
+  var hst = (typeof stats !== 'undefined' && stats) ? stats : {};
+  var hstats = [[hst.events, 'Expos'], [hst.exhibitors, 'Exhibitors'], [hst.booths, 'Booths open'], [hst.attendees, 'Attendees']].filter(function (x) { return x[0] > 0; });
+  var sectors = ['Technology & AI', 'Healthcare & Bio', 'Clean Energy', 'Fintech', 'Manufacturing', 'Logistics', 'Consumer Retail', 'Education'];
+%>
+<section class="hx" id="top" aria-labelledby="hxTitle">
+  <span class="hx__blob hx__blob--a" aria-hidden="true"></span>
+  <span class="hx__blob hx__blob--b" aria-hidden="true"></span>
+  <span class="hx__waves" aria-hidden="true"></span>
+
+  <div class="hx__inner">
+    <div class="hx__stage">
+      <span class="hx__pillTag"><i aria-hidden="true"></i>EventSphere Management · 2026</span>
+      <h1 class="hx__word" id="hxTitle" aria-label="Expo">
+        <span class="hx__l" aria-hidden="true">EX</span>
+        <span class="hx__pill" aria-hidden="true"><i <%- sty("background-image:url('" + pillImg + "'),linear-gradient(135deg,#0b2a6b,#6d4aff 60%,#c026d3)") %>></i></span>
+        <span class="hx__r" aria-hidden="true">PO</span>
+      </h1>
+      <p class="hx__lead">Find the right expo. <span>Book the perfect booth.</span></p>
+    </div>
+
+    <div class="hx__row">
+      <p class="hx__text">Explore the biggest expos and trade shows, reserve your booth, plan every session and carry one QR entry pass. Everything for organizers, exhibitors and attendees, in one place.</p>
+      <div class="hx__cta">
+        <a class="hx-btn hx-btn--primary" href="/auth/register">Let's Explore <span aria-hidden="true">→</span></a>
+        <a class="hx-btn hx-btn--ghost" href="#expos">Upcoming expos</a>
+      </div>
+    </div>
+
+    <form class="hs" action="/work" method="get" role="search" aria-label="Search expos">
+      <label class="hs__field">
+        <svg class="hs__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span class="hs__sr">Search expos, cities or exhibitors</span>
+        <input type="search" name="q" placeholder="Search expos, cities or exhibitors…" autocomplete="off" maxlength="80" />
+      </label>
+      <button class="hs__btn" type="submit">Search</button>
+    </form>
+
+    <% if (hstats.length) { %>
+      <ul class="hx__stats" aria-label="Platform numbers">
+        <% hstats.forEach(function (x) { %><li><b data-count="<%= x[0] %>"><%= x[0] %></b><span><%= x[1] %></span></li><% }); %>
+      </ul>
+    <% } %>
+
+    <% if (nextEvent) { %>
+      <div class="hero__count" role="timer" data-countdown data-target="<%= new Date(nextEvent.startDate).toISOString() %>">
+        <p class="hero__count-label">Next expo: <b><%= nextEvent.title %></b> starts in</p>
+        <div class="hero__boxes">
+          <div class="hc-box"><b data-d>00</b><span>Days</span></div>
+          <div class="hc-box"><b data-h>00</b><span>Hours</span></div>
+          <div class="hc-box"><b data-m>00</b><span>Minutes</span></div>
+          <div class="hc-box"><b data-s>00</b><span>Seconds</span></div>
+        </div>
+      </div>
+    <% } %>
+
+    <div class="hc" id="expos" role="region" aria-roledescription="carousel" aria-label="Upcoming expos">
+      <button class="hc-arrow hc-arrow--prev" type="button" aria-label="Previous expo" data-prev><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.5 5l-7 7 7 7"/></svg></button>
+      <div class="hc-track" data-track tabindex="0">
+        <% heroEvents.forEach(function (e, i) { %>
+          <article class="hc-card" data-card>
+            <div class="hc-bg hc-bg--<%= i % 5 %>" <% if (e.bannerImage) { %><%- sty("background-image:url('" + e.bannerImage + "')") %><% } %>></div>
+            <div class="hc-shade"></div>
+            <div class="hc-date"><b><%= utcDay(e.startDate) %></b><span><%= utcMon(e.startDate) %></span></div>
+            <button class="hc-star" type="button" aria-pressed="false" aria-label="Save <%= e.title %>">☆</button>
+            <div class="hc-text">
+              <h3><%= e.title %></h3>
+              <p><%= e.location %><%= e.theme ? ' · ' + e.theme : '' %></p>
+              <% if (e.boothsLeft !== null && e.boothsLeft !== undefined) { %><span class="hc-left"><%= e.boothsLeft %> booth<%= e.boothsLeft === 1 ? '' : 's' %> left</span><% } %>
+            </div>
+            <a class="hc-link" href="<%= e.id ? '/expos/' + e.id : '/work' %>" aria-label="View <%= e.title %>"></a>
+          </article>
+        <% }); %>
+      </div>
+      <button class="hc-arrow hc-arrow--next" type="button" aria-label="Next expo" data-next><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.5 5l7 7-7 7"/></svg></button>
+    </div>
+  </div>
+
+  <div class="hx__ribbon">
+    <span class="hx__ribbonLabel">Expo sectors</span>
+    <div class="hx__marq"><div class="hx__mtrack">
+      <ul><% sectors.forEach(function (c) { %><li><%= c %></li><% }); %></ul>
+      <ul aria-hidden="true"><% sectors.forEach(function (c) { %><li><%= c %></li><% }); %></ul>
+    </div></div>
+  </div>
+</section>

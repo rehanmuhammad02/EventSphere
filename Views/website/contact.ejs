@@ -1,0 +1,101 @@
+<%- include('../partials/website/top', { active: 'contact' }) %>
+<%
+  var _sent = (typeof sent !== 'undefined' && sent), _err = (typeof error !== 'undefined' && error) ? error : '', _f = (typeof form !== 'undefined' && form) ? form : {};
+  var _em = (typeof supportEmail !== 'undefined' && supportEmail) || '', _ph = (typeof supportPhone !== 'undefined' && supportPhone) || '', _ad = (typeof supportAddress !== 'undefined' && supportAddress) || '';
+  var pic = function (src, h) { return "background:url('" + src + "') center/cover no-repeat,linear-gradient(160deg,hsl(" + h + " 70% 48%),hsl(" + ((h + 50) % 360) + " 65% 24%))"; };
+  var sty = function (v) { return 'style="' + v + '"'; };
+  var ico = function (d, w) { return '<svg viewBox="0 0 24 24" width="' + (w || 20) + '" height="' + (w || 20) + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
+  var UP = ico('<path d="M7 17L17 7"/><path d="M8.5 7H17v8.5"/>', 16), RIGHT = ico('<path d="M5 12h14M13 6l6 6-6 6"/>', 16);
+  var IC = {
+    mail: ico('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.5 7.5l8.5 6 8.5-6"/>', 22),
+    phone: ico('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A15 15 0 013 6a2 2 0 012-2z"/>', 22),
+    pin: ico('<path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/>', 22),
+    user: ico('<circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0116 0"/>', 22),
+    help: ico('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.8.6-1.5 1-1.5 2M12 17h.01"/>', 22)
+  };
+  var ways = [];
+  if (_em) ways.push({ i: 'mail', t: 'Email us', v: _em, h: 'mailto:' + _em });
+  if (_ph) ways.push({ i: 'phone', t: 'Call us', v: _ph, h: 'tel:' + _ph.replace(/[^+\d]/g, '') });
+  if (_ad) ways.push({ i: 'pin', t: 'Our location', v: _ad, h: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(_ad) });
+  ways.push({ i: 'user', t: 'Already registered?', v: 'Log in and message us in the app', h: '/auth/login' });
+  ways.push({ i: 'help', t: 'Read the FAQ', v: 'Quick answers about booths, passes and payments', h: '/#faq' });
+  ways = ways.slice(0, 3);
+%>
+<main id="main">
+
+  <!-- 1. Hero + form -->
+  <section class="cx" aria-labelledby="cxTitle">
+    <span class="cx__glow" aria-hidden="true"></span>
+    <svg class="cx__lines" viewBox="0 0 1440 520" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+      <g fill="none" stroke="rgba(190,200,255,.45)" stroke-width="1.2"><path d="M-10 150 L110 220 L330 220"/><path d="M1450 190 L1330 270 L1180 270"/></g>
+      <g fill="none" stroke="rgba(190,200,255,.25)"><circle cx="110" cy="220" r="5"/><circle cx="330" cy="220" r="5"/><circle cx="1330" cy="270" r="5"/><circle cx="1180" cy="270" r="5"/></g>
+    </svg>
+    <span class="cx__mark" aria-hidden="true">CONTACT</span>
+
+    <div class="cx__in">
+      <div class="cx__copy">
+        <span class="cx__pill"><i><%- ico('<circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/>', 14) %></i>Contact</span>
+        <h1 id="cxTitle">Get in <em>touch</em></h1>
+        <p>Questions about the platform, a problem with your account or an idea to improve it? Send us a message and the team will get back to you.</p>
+
+        <div class="cx__ways">
+          <% ways.forEach(function (w) { %>
+          <a class="cx__way" href="<%= w.h %>"<%= /^https?:/.test(w.h) ? ' target="_blank" rel="noopener"' : '' %>>
+            <span class="cx__wi"><%- IC[w.i] %></span>
+            <span class="cx__wt"><b><%= w.t %></b><small><%= w.v %></small></span>
+            <span class="cx__wa"><%- UP %></span>
+          </a>
+          <% }); %>
+        </div>
+      </div>
+
+      <div class="cx__form">
+        <% if (_sent) { %><div class="cx__note cx__note--ok" role="status"><b>Message sent.</b> Thank you, our team will get back to you soon.</div><% } %>
+        <% if (_err) { %><div class="cx__note cx__note--bad" role="alert"><%= _err %></div><% } %>
+        <form method="post" action="/contact" novalidate>
+          <input type="hidden" name="_csrf" value="<%= csrf %>" />
+          <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <label><span>Name</span><input name="name" required maxlength="80" value="<%= _f.name || '' %>" autocomplete="name" placeholder="Your full name" /></label>
+          <label><span>Email</span><input type="email" name="email" required maxlength="120" value="<%= _f.email || '' %>" autocomplete="email" placeholder="you@example.com" /></label>
+          <label><span>Topic</span>
+            <select name="topic">
+              <% ['General question','Technical support','Booth or payment','Feedback','Partnership'].forEach(function(t){ %><option<%= _f.topic===t?' selected':'' %>><%= t %></option><% }) %>
+            </select>
+          </label>
+          <label><span>Message</span><textarea name="message" rows="5" required maxlength="2000" placeholder="How can we help?"><%= _f.message || '' %></textarea></label>
+          <button type="submit">Submit</button>
+          <small class="cx__hint">We aim to reply within one working day.</small>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Bento -->
+  <section class="cb" aria-label="More ways to get help">
+    <div class="cb__grid">
+      <a class="cb__c cb__c--photo" href="/work" <%- sty(pic('/assets/img/expo30.jpg', 215)) %>>
+        <small>Live expos</small>
+        <strong>Meet exhibitors, organizers and visitors at the next expo.</strong>
+        <em>Browse expos</em>
+        <span class="cb__go"><%- UP %></span>
+      </a>
+      <div class="cb__c cb__c--blue">
+        <small>Facts &amp; numbers</small>
+        <b>3<i>portals</i></b>
+        <p>one for organizers, one for exhibitors and one for attendees, all on one platform.</p>
+      </div>
+      <a class="cb__c cb__c--dark" href="/auth/login">
+        <div class="cb__top"><small>Account help</small><span>Log in <%- RIGHT %></span></div>
+        <strong>Stuck with an account or payment? Log in and message support in the app.</strong>
+        <div class="cb__img" <%- sty(pic('/assets/img/expo31.jpg', 260)) %> role="img" aria-label="Team at an expo"></div>
+      </a>
+      <div class="cb__c cb__c--sand">
+        <small>Before you write</small>
+        <strong>Most answers are one click away.</strong>
+        <p>Booths, entry passes, sessions and payments are explained step by step.</p>
+        <div class="cb__btns"><a class="cb__b cb__b--on" href="/#faq"><span>Read the FAQ</span><i aria-hidden="true"><%- UP %></i></a><a class="cb__b" href="/services">See services</a></div>
+      </div>
+    </div>
+  </section>
+</main>
+<%- include('../partials/website/bottom') %>

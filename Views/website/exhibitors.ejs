@@ -1,0 +1,137 @@
+<%- include('../partials/website/top', { active: 'exhibitors' }) %>
+<%
+  var sty = function (v) { return v ? 'style="' + String(v).replace(/"/g, '&quot;') + '"' : ''; };
+  var ico = function (d, w) { return '<svg viewBox="0 0 24 24" width="' + (w || 18) + '" height="' + (w || 18) + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
+  var SEARCH = ico('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>', 18), ARROW = ico('<path d="M5 12h14M13 6l6 6-6 6"/>', 16), UP = ico('<path d="M7 17L17 7"/><path d="M8.5 7H17v8.5"/>', 16);
+  var tones = ['#d9f26a', '#f6d9fb', '#cdbdf5', '#bfeede', '#fbd3b8', '#c5d4fb'];
+  var qs = function (o) { var p = Object.assign({ q: q, cat: cat, expo: expo, zone: zone, city: city, has: has, sort: sort }, o), a = []; Object.keys(p).forEach(function (k) { if (p[k]) a.push(k + '=' + encodeURIComponent(p[k])); }); return '/exhibitors' + (a.length ? '?' + a.join('&') : ''); };
+  var data = companies.map(function (c, i) { return { id: c.id, name: c.name, logo: c.logo, initials: c.initials, category: c.category, city: c.city, tagline: c.tagline, about: c.about, products: c.products, website: c.website, email: c.email, booths: c.booths, expos: c.expos, tone: tones[i % tones.length] }; });
+  var anyF = !!(q || cat || expo || zone || city || has || sort);
+  var CIRC = 276.5, pct = stats.total ? stats.booked / stats.total : 0;
+  var json = JSON.stringify(data).replace(/</g, '\\u003c');
+%>
+<link rel="stylesheet" href="/assets/css/exhibitor-dashboard.css" />
+<main id="main" class="pg-soft">
+
+  <!-- 1. Hero -->
+  <section class="dxh">
+    <div class="dxh__panel">
+      <div class="dxh__copy">
+        <span class="dxh__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <h1>Meet the <em>companies</em> behind the expo</h1>
+        <p>Search approved exhibitors by name, product or industry, then open a profile to see their booths and connect.</p>
+        <form class="dxh__search" action="/exhibitors" method="get" role="search">
+          <label><%- SEARCH %><input type="search" name="q" value="<%= q %>" placeholder="Company, product or keyword" aria-label="Search exhibitors" /></label>
+          <% ['cat','expo','zone','city','has','sort'].forEach(function (k) { var v = ({ cat: cat, expo: expo, zone: zone, city: city, has: has, sort: sort })[k]; if (v) { %><input type="hidden" name="<%= k %>" value="<%= v %>" /><% } }) %>
+          <button type="submit">Search</button>
+        </form>
+        <div class="dxh__pills" role="group" aria-label="Filter by industry">
+          <a class="dxh__p<%= !cat ? ' is-on' : '' %>" href="<%= qs({ cat: '' }) %>">All</a>
+          <% cats.forEach(function (c) { %><a class="dxh__p<%= cat === c ? ' is-on' : '' %>" href="<%= qs({ cat: c }) %>"><%= c %></a><% }) %>
+        </div>
+      </div>
+      <div class="dxh__art">
+        <div class="dxh__t dxh__t--l"><small>Approved exhibitors</small><b><%= total %></b><div class="dxh__bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        <div class="dxh__t dxh__t--d"><small>Booths sold</small><b><%= stats.booked %></b><span class="dxh__of">of <%= stats.total %> booths</span><svg viewBox="0 0 120 120" width="96" height="96" aria-hidden="true"><circle cx="60" cy="60" r="44" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="12"/><circle cx="60" cy="60" r="44" fill="none" stroke="#7dd3fc" stroke-width="12" stroke-linecap="round" stroke-dasharray="<%= Math.round(CIRC * pct) %> 400" transform="rotate(-90 60 60)"/></svg></div>
+        <div class="dxh__t dxh__t--y"><span class="dxh__half" aria-hidden="true"></span><small>Still available</small><b><%= stats.available %></b><p><% if (stats.reserved) { %><%= stats.reserved %> reserved &middot; <% } %><a href="/pricing">See booth pricing</a></p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Booth availability per expo (Booths collection se) -->
+  <% if (expoOpts.length) { %>
+  <section class="dxs" aria-label="Booth availability">
+    <% expoOpts.slice(0, 4).forEach(function (e) { var pc = e.total ? Math.round(e.booked / e.total * 100) : 0; %>
+    <a class="dxs__c" href="/expos/<%= e.id %>">
+      <b><%= e.title %></b>
+      <div class="dxs__bar" aria-hidden="true"><i <%- sty('width:' + pc + '%') %>></i></div>
+      <p><span><%= e.available %> available</span><span><%= e.booked %> sold</span><span><%= e.total %> total</span></p>
+    </a>
+    <% }) %>
+  </section>
+  <% } %>
+
+  <!-- 3. Grid + filters -->
+  <section class="dx" aria-labelledby="dxTitle">
+    <div class="dx__head">
+      <div><h2 id="dxTitle">Approved exhibitors</h2><p><%= companies.length %> of <%= total %> compan<%= total === 1 ? 'y' : 'ies' %><% if (q) { %> matching &ldquo;<%= q %>&rdquo;<% } %></p></div>
+      <% if (anyF) { %><a class="dx__clear" href="/exhibitors">Clear filters</a><% } %>
+    </div>
+    <%
+      var cur = function (arr, id, key) { var r = arr.filter(function (x) { return x[key || 'id'] === id; })[0]; return r ? r.title : id; };
+      var chips = [];
+      if (expo) chips.push(['Expo', cur(expoOpts, expo), qs({ expo: '' })]);
+      if (zone) chips.push(['Zone', zone, qs({ zone: '' })]);
+      if (city) chips.push(['City', city, qs({ city: '' })]);
+      if (has) chips.push(['Booth', has === 'booked' ? 'Has a booth' : 'No booth yet', qs({ has: '' })]);
+      if (sort) chips.push(['Sort', sort === 'booths' ? 'Most booths' : 'Newest approved', qs({ sort: '' })]);
+      if (cat) chips.push(['Industry', cat, qs({ cat: '' })]);
+      if (q) chips.push(['Search', q, qs({ q: '' })]);
+      var I = function (d) { return ico(d, 18); };
+      var fIco = {
+        expo: I('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>'),
+        zone: I('<path d="M12 2l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5M3 17l9 5 9-5"/>'),
+        city: I('<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'),
+        has: I('<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M3 8l2-4h14l2 4M9 12h6"/>'),
+        sort: I('<path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/>')
+      };
+    %>
+    <form class="dxf" action="/exhibitors#exlist" method="get" data-autosubmit>
+      <% if (q) { %><input type="hidden" name="q" value="<%= q %>" /><% } %>
+      <% if (cat) { %><input type="hidden" name="cat" value="<%= cat %>" /><% } %>
+      <div class="dxf__row">
+        <label class="dxf__f<%= expo ? ' is-on' : '' %>"><%- fIco.expo %><small>Expo</small><select name="expo" aria-label="Filter by expo"><option value="">All expos</option><% expoOpts.forEach(function (e) { %><option value="<%= e.id %>"<%= expo === e.id ? ' selected' : '' %>><%= e.title %> (<%= e.available %> free)</option><% }) %></select></label>
+        <label class="dxf__f<%= zone ? ' is-on' : '' %>"><%- fIco.zone %><small>Booth zone</small><select name="zone" aria-label="Filter by zone"><option value="">All zones</option><% zoneOpts.forEach(function (z) { %><option<%= zone === z ? ' selected' : '' %>><%= z %></option><% }) %></select></label>
+        <label class="dxf__f<%= city ? ' is-on' : '' %>"><%- fIco.city %><small>City</small><select name="city" aria-label="Filter by city"><option value="">All cities</option><% cityOpts.forEach(function (c) { %><option<%= city === c ? ' selected' : '' %>><%= c %></option><% }) %></select></label>
+        <label class="dxf__f<%= has ? ' is-on' : '' %>"><%- fIco.has %><small>Booth status</small><select name="has" aria-label="Filter by booth status"><option value="">Any</option><option value="booked"<%= has === 'booked' ? ' selected' : '' %>>Has a booth</option><option value="none"<%= has === 'none' ? ' selected' : '' %>>No booth yet</option></select></label>
+        <label class="dxf__f<%= sort ? ' is-on' : '' %>"><%- fIco.sort %><small>Sort by</small><select name="sort" aria-label="Sort"><option value="">A &ndash; Z</option><option value="booths"<%= sort === 'booths' ? ' selected' : '' %>>Most booths</option><option value="new"<%= sort === 'new' ? ' selected' : '' %>>Newest approved</option></select></label>
+      </div>
+      <noscript><button type="submit" class="dxf__go">Apply</button></noscript>
+      <% if (chips.length) { %>
+      <div class="dxf__bar"><span>Active:</span>
+        <% chips.forEach(function (c) { %><a class="dxf__chip" href="<%= c[2] %>#exlist"><%= c[0] %>: <%= c[1] %> <i aria-hidden="true">&times;</i></a><% }) %>
+        <a class="dxf__clr" href="/exhibitors#exlist">Clear all</a>
+      </div>
+      <% } %>
+    </form>
+    <span id="exlist"></span>
+
+    <% if (!companies.length) { %>
+      <div class="dx__empty"><h3><%= total ? 'No exhibitors match these filters' : 'No approved exhibitors yet' %></h3><p><%= total ? 'Try another keyword or clear the filters.' : 'Companies appear here once the admin approves their application.' %></p><a class="btn-grad hx-btn" href="<%= total ? '/exhibitors' : '/pricing' %>"><%= total ? 'Clear filters' : 'See booth pricing' %></a></div>
+    <% } else { %>
+    <div class="dx__grid">
+      <% companies.forEach(function (c, i) { var t = tones[i % tones.length]; %>
+      <%- include('../partials/ex-card', { type: 'company', item: c, hero: t, stats: { booths: c.booths.length, expos: c.expos.length } }) %>
+      <% }) %>
+    </div>
+    <% } %>
+  </section>
+
+  <script type="application/json" id="exData"><%- json %></script>
+  <div class="dxm" data-exmodal role="dialog" aria-modal="true" aria-labelledby="dxmTitle" hidden>
+    <div class="dxm__box">
+      <button class="dxm__x" type="button" data-exclose aria-label="Close">&times;</button>
+      <div data-exbody></div>
+    </div>
+  </div>
+</main>
+<script>
+  (function () {
+    var root = document.documentElement;
+    document.addEventListener('click', function (e) {
+      var o = e.target.closest ? e.target.closest('[data-xc-open]') : null;
+      if (o) {
+        var dlg = document.getElementById(o.getAttribute('data-xc-open'));
+        if (dlg && dlg.showModal) { dlg.showModal(); root.classList.add('xcm-lock'); dlg.scrollTop = 0; }
+        return;
+      }
+      var x = e.target.closest ? e.target.closest('[data-xc-close]') : null;
+      if (x) { var d = x.closest('dialog'); if (d) d.close(); return; }
+      if (e.target.classList && e.target.classList.contains('xcm')) e.target.close();
+    });
+    document.addEventListener('close', function (e) {
+      if (e.target.classList && e.target.classList.contains('xcm')) root.classList.remove('xcm-lock');
+    }, true);
+  })();
+</script>
+<%- include('../partials/website/bottom') %>

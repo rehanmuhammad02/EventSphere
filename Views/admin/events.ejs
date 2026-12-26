@@ -1,0 +1,321 @@
+<%- include('../partials/header', { title: 'Events · EventSphere', crumb: 'Events' }) %>
+<%
+  // Safe defaults: controller kuch na bheje to bhi "x is not defined" error na aaye
+  var events = typeof events !== 'undefined' ? events : [];
+  var booths = typeof booths !== 'undefined' ? booths : {};
+  var form = typeof form !== 'undefined' ? form : null;
+  var success = typeof success !== 'undefined' ? success : '';
+  var error = typeof error !== 'undefined' ? error : '';
+  var csrf = typeof csrf !== 'undefined' ? csrf : (typeof csrfToken !== 'undefined' ? csrfToken : '');
+
+  var inputDate = typeof inputDate === 'function' ? inputDate : function (d) {
+    var x = new Date(d);
+    return isNaN(x) ? '' : x.toISOString().slice(0, 10);
+  };
+  var day = function (d) {
+    return new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  };
+  var dd = function (d) {
+    return new Date(d).toLocaleDateString('en-GB', { day: '2-digit', timeZone: 'UTC' });
+  };
+  var mm = function (d) {
+    return new Date(d).toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' });
+  };
+
+  var today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+
+  var phase = function (e) {
+    if (new Date(e.endDate) < today) return ['Ended', 'ended'];
+    if (new Date(e.startDate) > today) return ['Upcoming', 'upcoming'];
+    return ['Live now', 'live'];
+  };
+
+  var f = form || null;
+  var v = f ? f.values : { title: '', theme: '', location: '', startDate: '', endDate: '', description: '' };
+  var nights = function (e) {
+    return Math.round((new Date(e.endDate) - new Date(e.startDate)) / 86400000) + 1;
+  };
+  var by = function (k) {
+    return events.filter(function (e) { return phase(e)[1] === k; }).length;
+  };
+
+  var boothTaken = 0, boothTotal = 0;
+  events.forEach(function (e) {
+    var b = booths[String(e._id)];
+    if (b) {
+      boothTotal += b.total;
+      boothTaken += b.allocated + b.reserved;
+    }
+  });
+%>
+
+<link rel="stylesheet" href="/assets/css/events.css" />
+<link rel="stylesheet" href="/assets/css/exhibitor-dashboard.css" />
+
+<main class="page ev">
+  <header class="ev-hero">
+    <span class="ev-blob ev-blob--a" aria-hidden="true"></span>
+    <span class="ev-blob ev-blob--b" aria-hidden="true"></span>
+    <div class="ev-hero__txt">
+      <h1>Events</h1>
+      <p>Create and manage your expo events, booths and dates in one place.</p>
+    </div>
+    <div class="ev-hero__act">
+      <input class="ev-input ev-search" id="evSearch" type="search" placeholder="Search events..." aria-label="Search events" />
+      <button class="ev-btn ev-btn--solid" type="button" id="evAdd">+ Create event</button>
+    </div>
+  </header>
+
+  <% if (success) { %><div class="ev-alert ev-alert--ok" role="status"><%= success %></div><% } %>
+  <% if (error) { %><div class="ev-alert ev-alert--bad" role="alert"><%= error %></div><% } %>
+
+  <% if (events.length) { %>
+    <section class="ev-kpis" aria-label="Summary">
+      <div class="ev-kpi"><span class="ev-kpi__bar c1"></span><span>All events</span><b><%= events.length %></b></div>
+      <div class="ev-kpi"><span class="ev-kpi__bar c4"></span><span>Live now</span><b><%= by('live') %></b></div>
+      <div class="ev-kpi"><span class="ev-kpi__bar c3"></span><span>Upcoming</span><b><%= by('upcoming') %></b></div>
+      <div class="ev-kpi"><span class="ev-kpi__bar c2"></span><span>Booths taken</span><b><%= boothTaken %><small> / <%= boothTotal %></small></b></div>
+    </section>
+
+    <div class="apf" role="group" aria-label="Filter events">
+      <button type="button" class="apf__b is-on" data-phase="">All<i><%= events.length %></i></button>
+      <button type="button" class="apf__b" data-phase="live">Live now<i><%= by('live') %></i></button>
+      <button type="button" class="apf__b" data-phase="upcoming">Upcoming<i><%= by('upcoming') %></i></button>
+      <button type="button" class="apf__b" data-phase="ended">Ended<i><%= by('ended') %></i></button>
+    </div>
+
+    <section class="xc-grid" id="evGrid">
+      <% events.forEach(function (e) {
+        var p = phase(e);
+        var b = booths[String(e._id)] || { total: 0, available: 0, reserved: 0, allocated: 0 };
+        var taken = b.allocated + b.reserved;
+        var pct = b.total ? Math.round(taken / b.total * 100) : 0;
+        var stepNow = p[1] === 'upcoming' ? 0 : (p[1] === 'live' ? 1 : 2);
+        var evd = { phase: p, b: b, taken: taken, pct: pct, stepNow: stepNow, nights: nights(e), dd: dd(e.startDate), inS: inputDate(e.startDate), inE: inputDate(e.endDate), search: (e.title + ' ' + (e.theme || '') + ' ' + e.location).toLowerCase() };
+      %>
+        <%- include('../partials/ex-card', { type: 'event', item: e, ev: evd, admin: true }) %>
+      <% }); %>
+    </section>
+
+    <p class="ev-none" id="evNone" hidden>No events match your search.</p>
+  <% } else { %>
+    <section class="ev-empty">
+      <span class="ev-empty__ico">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      </span>
+      <h2>No events yet</h2>
+      <p>Create your first expo event. Booths and exhibitors are added after that.</p>
+      <button class="ev-btn ev-btn--primary" type="button" id="evAdd2">+ Create event</button>
+    </section>
+  <% } %>
+</main>
+</div>
+</div>
+
+<!-- Create / Edit event -->
+<dialog class="ev-modal" id="evModal" aria-labelledby="evModalTitle" data-open="<%= f ? '1' : '' %>">
+  <h2 id="evModalTitle"><%= f && f.id ? 'Edit event' : 'Create event' %></h2>
+  <% if (f && f.error) { %><p role="alert" class="ev-alert ev-alert--bad"><%= f.error %></p><% } %>
+  <form id="evForm" action="<%= f && f.id ? '/admin/events/' + f.id + '/edit' : '/admin/events' %>" method="POST" enctype="multipart/form-data">
+    <input type="hidden" name="_csrf" value="<%= csrf %>" />
+
+    <div class="ev-field">
+      <label for="e-title">Event title</label>
+      <input class="ev-input" id="e-title" name="title" type="text" maxlength="120" placeholder="e.g. Pakistan Tech Expo 2026" value="<%= v.title %>" required />
+    </div>
+
+    <div class="ev-field">
+      <label for="e-theme">Theme / category</label>
+      <input class="ev-input" id="e-theme" name="theme" type="text" maxlength="80" placeholder="e.g. Artificial Intelligence &amp; Software" value="<%= v.theme %>" />
+    </div>
+
+    <div class="ev-field">
+      <label for="e-location">Location / venue</label>
+      <input class="ev-input" id="e-location" name="location" type="text" maxlength="160" placeholder="e.g. Expo Centre Karachi, Hall 1 &amp; 2" value="<%= v.location %>" required />
+    </div>
+
+    <div class="ev-two">
+      <div class="ev-field">
+        <label for="e-start">Start date</label>
+        <input class="ev-input" id="e-start" name="startDate" type="date" value="<%= v.startDate %>" required />
+      </div>
+      <div class="ev-field">
+        <label for="e-end">End date</label>
+        <input class="ev-input" id="e-end" name="endDate" type="date" value="<%= v.endDate %>" required />
+      </div>
+    </div>
+
+    <div class="ev-field">
+      <label for="e-desc">Description</label>
+      <textarea class="ev-input" id="e-desc" name="description" rows="3" maxlength="1000" placeholder="A few lines about the event"><%= v.description %></textarea>
+    </div>
+
+    <div class="ev-field">
+      <label for="e-banner">Banner image <span class="ev-hint">(optional, JPG / PNG / WEBP, max 3 MB)</span></label>
+      <input class="ev-input" id="e-banner" name="bannerImage" type="file" accept="image/jpeg,image/png,image/webp" />
+      <div class="ev-current" id="evCurrent" hidden>
+        <img id="evCurrentImg" src="" alt="" width="64" height="40" />
+        <label><input type="checkbox" name="removeBanner" value="1" /> Remove current banner</label>
+      </div>
+    </div>
+
+    <div class="ev-modal__actions">
+      <button class="ev-btn ev-btn--ghost" type="button" id="evCancel">Cancel</button>
+      <button class="ev-btn ev-btn--primary" type="submit" id="evSave"><%= f && f.id ? 'Save changes' : 'Create event' %></button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Delete event -->
+<dialog class="ev-modal ev-modal--sm" id="evDelModal" aria-labelledby="evDelTitle">
+  <h2 id="evDelTitle">Delete event?</h2>
+  <p class="ev-modal__p">You are about to delete <b id="evDelName"></b>. <span id="evDelBooths"></span>This cannot be undone.</p>
+  <form id="evDelForm" method="POST">
+    <input type="hidden" name="_csrf" value="<%= csrf %>" />
+    <div class="ev-modal__actions">
+      <button class="ev-btn ev-btn--ghost" type="button" id="evDelCancel" autofocus>Cancel</button>
+      <button class="ev-btn ev-btn--danger" type="submit">Yes, delete</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  (function () {
+    // Dynamic banner images & progress widths (avoids inline EJS style lint errors)
+    document.querySelectorAll('.pc-tile[data-bg]').forEach(function (el) {
+      if (el.dataset.bg) el.style.backgroundImage = "url('" + el.dataset.bg + "')";
+    });
+    document.querySelectorAll('.pc-bar i[data-width]').forEach(function (el) {
+      el.style.width = (el.dataset.width || 0) + '%';
+    });
+
+    var xcRoot = document.documentElement;
+    document.addEventListener('click', function (e) {
+      var o = e.target.closest ? e.target.closest('[data-xc-open]') : null;
+      if (o) {
+        var dlg = document.getElementById(o.getAttribute('data-xc-open'));
+        if (dlg && dlg.showModal) { dlg.showModal(); xcRoot.classList.add('xcm-lock'); dlg.scrollTop = 0; }
+        return;
+      }
+      var x = e.target.closest ? e.target.closest('[data-xc-close]') : null;
+      if (x) { var d = x.closest('dialog'); if (d) d.close(); return; }
+      if (e.target.classList && e.target.classList.contains('xcm')) e.target.close();
+    });
+    document.addEventListener('close', function (e) {
+      if (e.target.classList && e.target.classList.contains('xcm')) xcRoot.classList.remove('xcm-lock');
+    }, true);
+
+    var modal = document.getElementById('evModal');
+    var form = document.getElementById('evForm');
+    var title = document.getElementById('evModalTitle');
+    var save = document.getElementById('evSave');
+    var current = document.getElementById('evCurrent');
+    var currentImg = document.getElementById('evCurrentImg');
+    var fields = {
+      title: 'e-title',
+      theme: 'e-theme',
+      location: 'e-location',
+      start: 'e-start',
+      end: 'e-end',
+      description: 'e-desc'
+    };
+
+    function openModal(data) {
+      form.reset();
+      var editing = !!data;
+      form.action = editing ? '/admin/events/' + data.id + '/edit' : '/admin/events';
+      title.textContent = editing ? 'Edit event' : 'Create event';
+      save.textContent = editing ? 'Save changes' : 'Create event';
+      Object.keys(fields).forEach(function (key) {
+        document.getElementById(fields[key]).value = editing ? (data[key] || '') : '';
+      });
+      current.hidden = !(editing && data.banner);
+      if (editing && data.banner) currentImg.src = data.banner;
+      modal.showModal();
+    }
+
+    ['evAdd', 'evAdd2'].forEach(function (id) {
+      var button = document.getElementById(id);
+      if (button) button.addEventListener('click', function () { openModal(null); });
+    });
+
+    document.querySelectorAll('[data-edit]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        openModal(Object.assign({}, button.dataset));
+      });
+    });
+
+    document.getElementById('evCancel').addEventListener('click', function () {
+      modal.close();
+    });
+
+    // error ke baad wapas khulta hai
+    if (modal.dataset.open === '1') modal.showModal();
+
+    // end date start se pehle na ho
+    var start = document.getElementById('e-start');
+    var end = document.getElementById('e-end');
+    start.addEventListener('change', function () {
+      end.min = start.value;
+      if (end.value && end.value < start.value) end.value = start.value;
+    });
+
+    // Delete
+    var del = document.getElementById('evDelModal');
+    document.querySelectorAll('[data-delete]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        document.getElementById('evDelForm').action = button.dataset.url;
+        document.getElementById('evDelName').textContent = button.dataset.name;
+        var n = Number(button.dataset.booths || 0);
+        document.getElementById('evDelBooths').textContent = n ? 'Its ' + n + ' booth' + (n > 1 ? 's' : '') + ' will be deleted too. ' : '';
+        del.showModal();
+      });
+    });
+
+    document.getElementById('evDelCancel').addEventListener('click', function () {
+      del.close();
+    });
+
+    // backdrop par click se band
+    [modal, del].forEach(function (dialog) {
+      dialog.addEventListener('click', function (e) {
+        var r = dialog.getBoundingClientRect();
+        if (e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) {
+          dialog.close();
+        }
+      });
+    });
+
+    // Search + phase filter
+    var search = document.getElementById('evSearch');
+    var none = document.getElementById('evNone');
+    var phase = '';
+
+    function apply() {
+      var q = search ? search.value.trim().toLowerCase() : '';
+      var shown = 0;
+      document.querySelectorAll('.xc[data-phase]').forEach(function (card) {
+        var hit = (!q || card.dataset.search.indexOf(q) !== -1) && (!phase || card.dataset.phase === phase);
+        card.hidden = !hit;
+        if (hit) shown++;
+      });
+      if (none) none.hidden = shown > 0;
+    }
+
+    if (search) search.addEventListener('input', apply);
+    document.querySelectorAll('.apf button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        document.querySelectorAll('.apf button').forEach(function (x) { x.classList.remove('is-on'); });
+        b.classList.add('is-on');
+        phase = b.dataset.phase;
+        apply();
+      });
+    });
+  })();
+</script>
+
+<div class="toasts" aria-live="polite"></div>
+<script src="/assets/js/app.js" defer></script>
+</body>
+</html>

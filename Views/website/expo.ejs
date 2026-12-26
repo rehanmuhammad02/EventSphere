@@ -1,0 +1,133 @@
+<%- include('../partials/website/top', { active: 'work' }) %>
+<%
+  var sty = function (v) { return v ? 'style="' + String(v).replace(/"/g, '&quot;') + '"' : ''; };
+  var _u = (typeof user !== 'undefined' && user) ? user : null;
+  var ico = function (d, w) { return '<svg viewBox="0 0 24 24" width="' + (w || 18) + '" height="' + (w || 18) + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
+  var ARROW = ico('<path d="M5 12h14M13 6l6 6-6 6"/>', 18), UP = ico('<path d="M7 17L17 7"/><path d="M8.5 7H17v8.5"/>', 16);
+  var CAL = ico('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>', 18);
+  var PIN = ico('<path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/>', 18);
+  var CLOCK = ico('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 18);
+  var money = function (n) { return n > 0 ? '$' + Number(n).toLocaleString('en-US') : ''; };
+  var fd = function (d, o) { var x = new Date(d); return isNaN(x) ? '' : x.toLocaleDateString('en-GB', o || { day: 'numeric', month: 'short', year: 'numeric' }); };
+  var range = fd(ev.startDate) + (ev.endDate && fd(ev.endDate) !== fd(ev.startDate) ? ' – ' + fd(ev.endDate) : '');
+  var stateTxt = ev.state === 'live' ? 'Live now' : (ev.state === 'ended' ? 'Ended' : 'Upcoming');
+  var role = _u ? _u.role : '';
+  var pass = role === 'attendee' ? ['/attendee/expos/' + ev._id, 'Open my expo page'] : (role === 'admin' ? ['/admin/dashboard', 'Open dashboard'] : (role === 'exhibitor' ? ['/exhibitor/dashboard', 'Open dashboard'] : ['/auth/register?role=attendee', 'Get attendee pass']));
+  var book = role === 'exhibitor' ? ['/exhibitor/booths', 'Book a booth'] : ['/auth/register?role=exhibitor', 'Book a booth'];
+  var heroBg = ev.bannerImage ? "linear-gradient(180deg,rgba(7,12,36,.45),rgba(7,12,36,.88)),url('" + ev.bannerImage + "')" : '';
+  var leftTxt = stats.booths ? (stats.available + ' booth' + (stats.available === 1 ? '' : 's') + ' left') : 'Booths coming soon';
+%>
+<main id="main" class="pg-soft">
+
+  <section class="ed" aria-labelledby="edTitle">
+    <div class="ed__hero<%= ev.bannerImage ? ' has-img' : '' %>" <%- sty(heroBg) %>>
+      <nav class="ed__crumb" aria-label="Breadcrumb"><a href="/work">Expos</a><span>/</span><b><%= ev.title %></b></nav>
+      <div class="ed__badges">
+        <span class="ed__st ed__st--<%= ev.state %>"><i></i><%= stateTxt %></span>
+        <% if (ev.theme) { %><span class="ed__theme"><%= ev.theme %></span><% } %>
+      </div>
+      <h1 id="edTitle"><%= ev.title %></h1>
+      <ul class="ed__meta">
+        <li><%- CAL %><span><%= range %></span></li>
+        <% if (ev.startTime) { %><li><%- CLOCK %><span><%= ev.startTime %><%= ev.endTime ? ' – ' + ev.endTime : '' %> daily</span></li><% } %>
+        <li><%- PIN %><span><%= ev.location %></span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="eds" aria-label="Expo at a glance">
+    <a class="eds__c eds__c--a" href="#schedule">
+      <header><span>Sessions</span><em>Live data</em></header>
+      <small>Talks &amp; workshops</small>
+      <strong><%= stats.sessions %><sup>&#8599;</sup></strong>
+      <svg viewBox="0 0 220 70" aria-hidden="true"><defs><linearGradient id="edg1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#c026d3" stop-opacity=".35"/><stop offset="1" stop-color="#c026d3" stop-opacity="0"/></linearGradient></defs><path d="M0 58 L50 58 Q70 20 100 20 L220 20 V70 H0Z" fill="url(#edg1)"/><path d="M0 58 L50 58 Q70 20 100 20 L220 20" fill="none" stroke="#a855f7" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <footer><p>Browse the full programme below</p><span class="eds__go eds__go--p"><%- ARROW %></span></footer>
+    </a>
+    <a class="eds__c eds__c--b" href="#exhibitors">
+      <header><span>Exhibitors</span><em>Approved</em></header>
+      <small>Companies with a booth</small>
+      <strong><%= stats.exhibitors %><sup>&#8599;</sup></strong>
+      <svg viewBox="0 0 220 70" aria-hidden="true"><path d="M0 52 Q30 52 55 40 T110 18 T165 40 T220 52" fill="none" stroke="#93c5fd" stroke-width="7" stroke-linecap="round" opacity=".55"/><circle cx="110" cy="18" r="6" fill="#3b82f6"/></svg>
+      <footer><p>See who is exhibiting</p><span class="eds__go eds__go--b"><%- ARROW %></span></footer>
+    </a>
+    <a class="eds__c eds__c--c" href="#booths">
+      <header><span>Booths</span><em class="eds__open"><%= stats.available > 0 ? 'Open' : (stats.booths ? 'Sold out' : 'Soon') %></em></header>
+      <small><%= leftTxt %></small>
+      <strong><%= stats.available %><sup>&#8599;</sup></strong>
+      <svg viewBox="0 0 220 70" aria-hidden="true"><path d="M0 64 Q80 62 140 40 T214 12" fill="none" stroke="#fdba74" stroke-width="7" stroke-linecap="round" opacity=".6"/><circle cx="212" cy="12" r="8" fill="#fb923c"/></svg>
+      <footer><p><%= stats.from ? 'From ' + money(stats.from) + ' per booth' : 'Prices set by the organizer' %></p><span class="eds__go eds__go--o"><%- ARROW %></span></footer>
+    </a>
+  </section>
+
+  <section class="edb">
+    <div class="edb__main">
+
+      <article class="edb__card" id="about">
+        <h2>About this expo</h2>
+        <p><%= ev.description %></p>
+      </article>
+
+      <article class="edb__dark" id="schedule">
+        <header><div><h2>Event schedule</h2><p><%= stats.sessions ? stats.sessions + ' session' + (stats.sessions === 1 ? '' : 's') + ' · read-only preview' : 'Sessions will appear here once the organizer publishes them.' %></p></div></header>
+        <% if (sessions.length) { %>
+        <ol class="edss">
+          <% sessions.forEach(function (s) { %>
+          <li class="edss__r">
+            <div class="edss__d"><b><%= fd(s.date, { day: 'numeric' }) %></b><span><%= fd(s.date, { month: 'short' }) %></span></div>
+            <div class="edss__t">
+              <h3><%= s.title %></h3>
+              <p><%= s.speaker ? s.speaker : 'Speaker to be announced' %><% if (s.type) { %> &middot; <span class="edss__ty"><%= s.type %></span><% } %></p>
+              <div class="edss__m"><span><%- CLOCK %><%= s.startTime %> – <%= s.endTime %></span><span class="edss__hall"><%= s.hall %></span></div>
+            </div>
+            <a class="edss__b" href="/auth/login">Login to bookmark <%- ARROW %></a>
+          </li>
+          <% }) %>
+        </ol>
+        <% } else { %><div class="edss__empty">No sessions published yet.</div><% } %>
+      </article>
+
+      <article class="edb__card" id="booths">
+        <header class="edb__h"><div><h2>Floor plan overview</h2><p>Explore the hall in 3D. Click a booth to see its size, zone and price.</p></div>
+        </header>
+        <% if (tiles.length) { %>
+        <%- include('../partials/floorplan', { fpBooths: tiles.map(function (t) { return { id: t.id, number: t.no, size: t.size, price: t.price, zone: t.zone, status: t.status, row: t.row, company: t.company }; }), fpMode: 'public', fpEvent: ev.title }) %>
+        <% } else { %><div class="edss__empty edss__empty--l">The organizer has not published the floor plan yet.</div><% } %>
+      </article>
+
+      <article class="edb__card" id="exhibitors">
+        <header class="edb__h"><div><h2>Who is exhibiting</h2><p><%= companies.length ? 'Approved companies with a booked booth.' : 'No exhibitors have booked yet. Be the first.' %></p></div><a class="edb__link" href="/exhibitors">All exhibitors <%- ARROW %></a></header>
+        <% if (companies.length) { %>
+        <div class="edco">
+          <% companies.forEach(function (c) { %>
+          <a class="edco__c" href="/exhibitors?q=<%= encodeURIComponent(c.name) %>">
+            <span class="edco__a"><% if (c.logo) { %><img src="<%= c.logo %>" alt="" loading="lazy" /><% } else { %><%= c.initials %><% } %></span>
+            <span class="edco__t"><b><%= c.name %></b><small><%= c.booths.map(function (b) { return b.no; }).join(', ') %><%= c.category ? ' · ' + c.category : '' %></small></span>
+          </a>
+          <% }) %>
+        </div>
+        <% } %>
+      </article>
+    </div>
+
+    <aside class="edcard" aria-label="Registration">
+      <div class="edcard__top">
+        <small>Venue</small>
+        <strong><%= ev.location %></strong>
+        <p><%= range %><%= ev.startTime ? ' · ' + ev.startTime + (ev.endTime ? ' – ' + ev.endTime : '') : '' %></p>
+      </div>
+      <ul class="edcard__list">
+        <li><%- ico('<path d="M5 12.5l4.2 4.2L19 7"/>', 16) %>QR entry pass for the whole expo</li>
+        <li><%- ico('<path d="M5 12.5l4.2 4.2L19 7"/>', 16) %>Bookmark sessions after you log in</li>
+        <li><%- ico('<path d="M5 12.5l4.2 4.2L19 7"/>', 16) %>Message exhibitors directly</li>
+      </ul>
+      <% if (ev.state === 'ended') { %>
+        <p class="edcard__end">This expo has ended. <a href="/work">Find the next one</a>.</p>
+      <% } else { %>
+        <a class="edcard__btn edcard__btn--main" href="<%= pass[0] %>"><%= pass[1] %><i><%- UP %></i></a>
+        <% if (role !== 'attendee' && role !== 'admin') { %><a class="edcard__btn edcard__btn--ghost" href="<%= book[0] %>"><%= book[1] %></a><% } %>
+      <% } %>
+      <p class="edcard__note"><%= stats.available ? stats.available + ' of ' + stats.booths + ' booths still open.' : 'Booth availability updates live.' %> <a href="/pricing">See booth pricing</a></p>
+    </aside>
+  </section>
+</main>
+<%- include('../partials/website/bottom') %>

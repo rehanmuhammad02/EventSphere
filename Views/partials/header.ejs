@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title><%= typeof title !== 'undefined' ? title : 'Overview · EventSphere' %></title>
+<meta name="description" content="EventSphere Management." />
+<meta name="theme-color" content="#0B1220" />
+<link rel="icon" type="image/svg+xml" href="/assets/img/eventsphere-mark.svg" />
+
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('brynvel-theme');
+      if (t) document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  })();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500;600&family=Host+Grotesk:wght@500;600;700;800&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+<link rel="stylesheet" href="/assets/css/tokens.css" />
+<link rel="stylesheet" href="/assets/css/shell.css" />
+<link rel="stylesheet" href="/assets/css/ui.css" />
+<link rel="stylesheet" href="/assets/css/header-menus.css" />
+<style>
+.gs{--gs-ink:#0f172a;--gs-mute:#64748b;--gs-line:#e2e8f0;--gs-card:#fff;--gs-soft:#f1f5f9;position:fixed;inset:0;z-index:300;display:flex;justify-content:center;align-items:flex-start;padding:min(14vh,120px) 16px 16px;color:var(--gs-ink)}
+html[data-theme="dark"] .gs{--gs-ink:#e8edf7;--gs-mute:#93a0bb;--gs-line:#232c42;--gs-card:#121a2e;--gs-soft:#18223a}
+.gs[hidden]{display:none}
+.gs-lock{overflow:hidden}
+.gs__back{position:absolute;inset:0;background:rgba(5,8,20,.55);backdrop-filter:blur(4px)}
+.gs__panel{position:relative;width:min(680px,100%);max-height:min(560px,calc(100vh - 80px));display:flex;flex-direction:column;border-radius:22px;border:1px solid var(--gs-line);background:var(--gs-card);box-shadow:0 30px 70px -20px rgba(0,0,0,.6);overflow:hidden}
+.gs__panel::before{content:"";height:5px;flex:none;background:linear-gradient(90deg,#00a6d6,#6d4aff 60%,#c026d3)}
+.gs__bar{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--gs-line)}
+.gs__bar svg{width:20px;height:20px;flex:none;color:var(--gs-mute)}
+.gs__input{flex:1;min-width:0;border:0;background:transparent;color:var(--gs-ink);font:inherit;font-size:1rem;outline:none}
+.gs__input::placeholder{color:var(--gs-mute)}
+.gs kbd{font:inherit;font-size:.7rem;padding:2px 7px;border-radius:7px;border:1px solid var(--gs-line);background:var(--gs-soft);color:var(--gs-mute)}
+.gs__list{overflow-y:auto;padding:8px 10px 10px;flex:1}
+.gs__group{padding:12px 10px 6px;font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gs-mute)}
+.gs__item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;cursor:pointer}
+.gs__item svg{width:18px;height:18px;flex:none;color:var(--gs-mute)}
+.gs__item.is-on{background:linear-gradient(90deg,rgba(0,166,214,.16),rgba(109,74,255,.18))}
+.gs__item.is-on svg{color:#6d4aff}
+.gs__txt{min-width:0;display:flex;flex-direction:column}
+.gs__txt b{font-size:.92rem;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs__txt small{font-size:.76rem;color:var(--gs-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs mark{background:rgba(255,183,3,.35);color:inherit;border-radius:3px;padding:0 1px}
+.gs__empty{padding:26px 14px;text-align:center;font-size:.9rem;color:var(--gs-mute)}
+.gs__empty--sm{padding:10px}
+.gs__foot{display:flex;gap:16px;padding:10px 18px;border-top:1px solid var(--gs-line);font-size:.74rem;color:var(--gs-mute)}
+.gs__foot kbd{margin-right:4px}
+@media (max-width:560px){.gs{padding-top:12px}.gs__foot{display:none}}
+</style>
+<% if (typeof title !== 'undefined' && /^Complete your profile/i.test(title)) { %>
+<style>
+  main h1, main h2.hero__t, main h1 + p, main h1 ~ p { color: #0f172a !important; -webkit-text-fill-color: #0f172a !important; background: none !important; text-shadow: none !important; opacity: 1 !important; }
+  main h1 + p, main h1 ~ p { color: #475569 !important; -webkit-text-fill-color: #475569 !important; }
+</style>
+<% } %>
+</head>
+<body>
+
+<div class="app" data-rail="expanded" data-mobilenav="closed">
+<script>
+  (function () {
+    try {
+      var a = document.currentScript.parentNode;
+      var s = localStorage.getItem('es-rail');
+      if (s === 'collapsed' || s === 'expanded') a.dataset.rail = s;
+      new MutationObserver(function () {
+        try { localStorage.setItem('es-rail', a.dataset.rail); } catch (e) {}
+      }).observe(a, { attributes: true, attributeFilter: ['data-rail'] });
+    } catch (e) {}
+  })();
+</script>
+
+<%- include('sidebar') %>
+
+  <div class="main">
+
+    <header class="cmdbar">
+      <button class="btn btn--icon railtoggle" type="button" data-action="toggle-rail" aria-label="Toggle navigation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/><path d="m14 10-2 2 2 2"/></svg>
+      </button>
+
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <span>EventSphere</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        <b><%= typeof crumb !== 'undefined' ? crumb : 'Overview' %></b>
+      </nav>
+
+      <span class="cmdbar__spacer"></span>
+
+      <button class="searchtrigger" type="button" id="gsOpen" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span>Search or jump to…</span>
+        <kbd class="kbd">⌘K</kbd>
+      </button>
+
+      <a class="btn btn--icon" href="/" target="_blank" rel="noopener" title="Home" aria-label="Home (opens website in a new tab)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>
+      </a>
+
+      <button class="btn btn--icon" type="button" data-action="toggle-theme" aria-label="Switch to light theme">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+
+      <%
+        var notifs = (typeof notifications !== 'undefined' && Array.isArray(notifications)) ? notifications : [];
+        var unread = typeof unreadCount !== 'undefined' ? unreadCount : 0;
+      %>
+      <div class="notifmenu" id="notifMenu">
+        <button class="btn btn--icon notifmenu__btn" type="button" id="notifMenuBtn" aria-haspopup="true" aria-expanded="false" aria-controls="notifMenuPanel" aria-label="Notifications">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>
+          <% if (unread > 0) { %>
+            <span class="notifmenu__badge" id="notifBadge"><%= unread > 9 ? '9+' : unread %></span>
+          <% } %>
+        </button>
+
+        <div class="notifmenu__panel" id="notifMenuPanel" hidden>
+          <div class="notifmenu__head">
+            <strong>Notifications (<%= notifs.length %>)</strong>
+            <% if (unread > 0) { %>
+              <button type="button" class="notifmenu__mark" id="notifMarkAll">Mark all read</button>
+            <% } %>
+          </div>
+          <div class="notifmenu__list">
+            <% if (!notifs.length) { %>
+              <div class="notifmenu__empty">No notifications yet.</div>
+            <% } else { %>
+              <% notifs.forEach(function (n) {
+                var t = new Date(n.createdAt);
+                var when = !isNaN(t) ? t.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) + ' · ' + t.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+              %>
+                <div class="notifmenu__item <%= !n.isRead ? 'is-unread' : '' %>">
+                  <div class="notifmenu__title">
+                    <span><%= n.title %></span>
+                    <% if (!n.isRead) { %><span class="notifmenu__dot"></span><% } %>
+                  </div>
+                  <p class="notifmenu__msg"><%= n.message %></p>
+                  <% if (when) { %><span class="notifmenu__time"><%= when %></span><% } %>
+                </div>
+              <% }); %>
+            <% } %>
+          </div>
+        </div>
+      </div>
+
+      <%
+        var u = (typeof user !== 'undefined' && user) ? user : null;
+        var initials = u ? String(u.fullName || u.email || '?').trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join('').toUpperCase() : '?';
+      %>
+      <div class="usermenu" id="userMenu">
+        <button class="usermenu__btn" type="button" id="userMenuBtn" aria-haspopup="true" aria-expanded="false" aria-controls="userMenuPanel" aria-label="Account menu">
+          <% if (u && u.profileImage) { %>
+            <img class="avatar avatar--md" src="<%= u.profileImage %>" referrerpolicy="no-referrer" width="32" height="32" alt="<%= u.fullName %>" />
+          <% } else { %>
+            <span class="usermenu__initials" aria-hidden="true"><%= initials %></span>
+          <% } %>
+        </button>
+
+        <div class="usermenu__panel" id="userMenuPanel" role="menu" hidden>
+          <div class="usermenu__head">
+            <% if (u && u.profileImage) { %>
+              <img src="<%= u.profileImage %>" referrerpolicy="no-referrer" alt="" />
+            <% } else { %>
+              <span class="usermenu__initials" aria-hidden="true"><%= initials %></span>
+            <% } %>
+            <div class="usermenu__meta">
+              <span class="usermenu__name"><%= u ? u.fullName : 'Guest' %></span>
+              <% if (u) { %><span class="usermenu__email"><%= u.email %></span><span class="usermenu__role"><%= u.role %></span><% } %>
+            </div>
+          </div>
+
+          <% if (u) { %>
+            <a class="usermenu__item" href="/<%= u.role %>/settings" role="menuitem">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 9 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/></svg>
+              Settings
+            </a>
+            <a class="usermenu__item usermenu__item--danger" href="/auth/logout" role="menuitem">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+              Logout
+            </a>
+          <% } else { %>
+            <a class="usermenu__item" href="/auth/login" role="menuitem">Sign in</a>
+          <% } %>
+        </div>
+      </div>
+    </header>
+
+    <script>
+      (function () {
+        var btn = document.getElementById('userMenuBtn');
+        var panel = document.getElementById('userMenuPanel');
+        var wrap = document.getElementById('userMenu');
+
+        var nBtn = document.getElementById('notifMenuBtn');
+        var nPanel = document.getElementById('notifMenuPanel');
+        var nWrap = document.getElementById('notifMenu');
+        var markAll = document.getElementById('notifMarkAll');
+
+        function setOpen(open) {
+          if (!panel || !btn) return;
+          panel.hidden = !open;
+          btn.setAttribute('aria-expanded', String(open));
+        }
+
+        function setNotifOpen(open) {
+          if (!nPanel || !nBtn) return;
+          nPanel.hidden = !open;
+          nBtn.setAttribute('aria-expanded', String(open));
+        }
+
+        if (btn && panel) {
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            setNotifOpen(false);
+            setOpen(panel.hidden);
+          });
+        }
+
+        if (nBtn && nPanel) {
+          nBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            setOpen(false);
+            setNotifOpen(nPanel.hidden);
+          });
+        }
+
+        if (markAll) {
+          markAll.addEventListener('click', function () {
+            fetch('/notifications/read-all', { method: 'POST' })
+              .then(function (r) { return r.json(); })
+              .then(function (data) {
+                if (data && data.ok) {
+                  var badge = document.getElementById('notifBadge');
+                  if (badge) badge.remove();
+                  markAll.remove();
+                  document.querySelectorAll('.notifmenu__item.is-unread').forEach(function (el) {
+                    el.classList.remove('is-unread');
+                  });
+                  document.querySelectorAll('.notifmenu__dot').forEach(function (d) { d.remove(); });
+                }
+              });
+          });
+        }
+
+        document.addEventListener('click', function (e) {
+          if (wrap && !wrap.contains(e.target)) setOpen(false);
+          if (nWrap && !nWrap.contains(e.target)) setNotifOpen(false);
+        });
+
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            setOpen(false);
+            setNotifOpen(false);
+          }
+        });
+      })();
+    </script>
+    <script>
+      (function () {
+        var ICONS = {
+          page: '<path d="M5 12h14M13 6l6 6-6 6"/>', user: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>',
+          building: '<path d="M4 8h16v12H4zM9 8V5h6v3M4 13h16"/>', calendar: '<path d="M4 9h16M7 3v4M17 3v4M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>',
+          clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', grid: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',
+          chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>', file: '<path d="M7 3h7l5 5v13H7zM14 3v5h5"/>',
+          star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>', moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>'
+        };
+        var ico = function (n) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[n] || ICONS.page) + '</svg>'; };
+        var root, input, list, rows = [], active = 0, seq = 0, timer = null, remote = [];
+
+        function pages() {
+          var out = [], seen = {};
+          document.querySelectorAll('a.navlink[href]').forEach(function (a) {
+            var href = a.getAttribute('href'), t = (a.textContent || '').trim().replace(/\s+/g, ' ');
+            if (!t || !href || href.charAt(0) !== '/' || seen[href]) return;
+            seen[href] = 1; out.push({ title: t, sub: href, url: href, icon: 'page' });
+          });
+          return out;
+        }
+        function actions() {
+          return [{ title: 'Toggle theme', sub: 'Light / dark', icon: 'moon', run: function () { var b = document.querySelector('[data-action="toggle-theme"]'); if (b) b.click(); } }];
+        }
+        function build() {
+          root = document.createElement('div');
+          root.className = 'gs'; root.hidden = true;
+          root.innerHTML = '<div class="gs__back" data-close></div><div class="gs__panel" role="dialog" aria-modal="true" aria-label="Search">' +
+            '<div class="gs__bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>' +
+            '<input type="text" class="gs__input" placeholder="Search pages, users, expos, sessions, booths…" autocomplete="off" spellcheck="false" aria-label="Search" /><kbd>Esc</kbd></div>' +
+            '<div class="gs__list" role="listbox"></div>' +
+            '<div class="gs__foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></div></div>';
+          document.body.appendChild(root);
+          input = root.querySelector('.gs__input'); list = root.querySelector('.gs__list');
+          root.addEventListener('click', function (e) { if (e.target.hasAttribute('data-close')) close(); });
+          input.addEventListener('input', onType);
+          input.addEventListener('keydown', onKey);
+          list.addEventListener('mousemove', function (e) { var r = e.target.closest('[data-i]'); if (r) setActive(+r.getAttribute('data-i'), false); });
+          list.addEventListener('click', function (e) { var r = e.target.closest('[data-i]'); if (r) go(+r.getAttribute('data-i')); });
+        }
+        function open() {
+          if (!root) build();
+          root.hidden = false; document.documentElement.classList.add('gs-lock');
+          input.value = ''; remote = []; active = 0; render(); input.focus();
+        }
+        function close() { if (root) { root.hidden = true; document.documentElement.classList.remove('gs-lock'); } }
+
+        function mark(text, q) {
+          var frag = document.createDocumentFragment(), t = String(text || ''), i = q ? t.toLowerCase().indexOf(q.toLowerCase()) : -1;
+          if (i < 0) { frag.appendChild(document.createTextNode(t)); return frag; }
+          frag.appendChild(document.createTextNode(t.slice(0, i)));
+          var m = document.createElement('mark'); m.textContent = t.slice(i, i + q.length); frag.appendChild(m);
+          frag.appendChild(document.createTextNode(t.slice(i + q.length)));
+          return frag;
+        }
+        function render(loading) {
+          var q = input.value.trim(), groups = [], needle = q.toLowerCase();
+          var pg = pages().filter(function (p) { return !needle || p.title.toLowerCase().indexOf(needle) > -1; });
+          var ac = actions().filter(function (a) { return !needle || a.title.toLowerCase().indexOf(needle) > -1; });
+          if (pg.length) groups.push({ title: needle ? 'Pages' : 'Go to', items: pg });
+          remote.forEach(function (g) { groups.push(g); });
+          if (ac.length && (!needle || !remote.length)) groups.push({ title: 'Actions', items: ac });
+          rows = []; list.textContent = '';
+          groups.forEach(function (g) {
+            var h = document.createElement('div'); h.className = 'gs__group'; h.textContent = g.title; list.appendChild(h);
+            g.items.forEach(function (it) {
+              var i = rows.push(it) - 1, el = document.createElement('div');
+              el.className = 'gs__item'; el.setAttribute('role', 'option'); el.setAttribute('data-i', i);
+              el.innerHTML = ico(it.icon) + '<span class="gs__txt"><b></b><small></small></span>';
+              el.querySelector('b').appendChild(mark(it.title, q));
+              el.querySelector('small').appendChild(mark(it.sub, q));
+              list.appendChild(el);
+            });
+          });
+          if (!rows.length) {
+            var e = document.createElement('div'); e.className = 'gs__empty';
+            e.textContent = loading ? 'Searching…' : (q.length < 2 ? 'Type at least 2 letters to search.' : 'No results for “' + q + '”.');
+            list.appendChild(e);
+          } else if (loading) {
+            var l = document.createElement('div'); l.className = 'gs__empty gs__empty--sm'; l.textContent = 'Searching…'; list.appendChild(l);
+          }
+          setActive(Math.min(active, Math.max(rows.length - 1, 0)), true);
+        }
+        function setActive(i, scroll) {
+          active = i;
+          list.querySelectorAll('.gs__item').forEach(function (el) {
+            var on = +el.getAttribute('data-i') === i; el.classList.toggle('is-on', on); el.setAttribute('aria-selected', on);
+            if (on && scroll) el.scrollIntoView({ block: 'nearest' });
+          });
+        }
+        function go(i) {
+          var it = rows[i]; if (!it) return;
+          close();
+          if (it.run) it.run(); else if (it.url) window.location.href = it.url;
+        }
+        function onKey(e) {
+          var n = Math.max(rows.length, 1);
+          if (e.key === 'ArrowDown') { e.preventDefault(); setActive((active + 1) % n, true); }
+          else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((active - 1 + n) % n, true); }
+          else if (e.key === 'Enter') { e.preventDefault(); go(active); }
+          else if (e.key === 'Escape') { e.preventDefault(); close(); }
+        }
+        function onType() {
+          var q = input.value.trim(); active = 0; clearTimeout(timer);
+          if (q.length < 2) { remote = []; seq++; render(); return; }
+          render(true);
+          var my = ++seq;
+          timer = setTimeout(function () {
+            fetch('/search?q=' + encodeURIComponent(q), { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+              .then(function (r) { return r.ok ? r.json() : { groups: [] }; })
+              .then(function (d) { if (my !== seq) return; remote = (d && d.groups) || []; render(); })
+              .catch(function () { if (my !== seq) return; remote = []; render(); });
+          }, 200);
+        }
+
+        var trigger = document.getElementById('gsOpen');
+        if (trigger) trigger.addEventListener('click', open);
+        window.addEventListener('keydown', function (e) {
+          if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === 'k') {
+            e.preventDefault(); e.stopImmediatePropagation();
+            if (root && !root.hidden) close(); else open();
+          } else if (e.key === 'Escape' && root && !root.hidden) { close(); }
+        }, true);
+      })();
+    </script>

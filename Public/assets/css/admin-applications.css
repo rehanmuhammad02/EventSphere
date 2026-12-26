@@ -1,0 +1,92 @@
+/* File: Public/assets/css/admin-applications.css - Admin > Exhibitor applications (premium).
+   Theme: <html data-theme="dark|light"> (site toggle). Edit form ke liye exhibitor-dashboard.css bhi link rehti hai. */
+.ap,.ap-modal{--ink:#0f172a;--mute:#64748b;--line:#e2e8f0;--card:#fff;--soft:#f1f5f9;--ok:#15803d;--warn:#b45309;--bad:#b91c1c;--accent:#0284c7;--pop:#fff}
+[data-theme="dark"] .ap,[data-theme="dark"] .ap-modal{--ink:#fff;--mute:rgba(255,255,255,.64);--line:rgba(255,255,255,.12);--card:rgba(255,255,255,.035);--soft:rgba(255,255,255,.07);--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;--accent:#38bdf8;--pop:#111a2e}
+.ap{display:flex;flex-direction:column;gap:18px;color:var(--ink)}
+.ap *,.ap-modal *{box-sizing:border-box}
+.ap h1,.ap p{margin:0}
+.c1{background:linear-gradient(135deg,#00a6d6,#2563eb)}.c3{background:linear-gradient(135deg,#f59e0b,#ef4444)}.c4{background:linear-gradient(135deg,#10b981,#0d9488)}.c5{background:linear-gradient(135deg,#ec4899,#f43f5e)}
+
+.ap-hero{position:relative;overflow:hidden;border-radius:24px;padding:28px 32px;background:linear-gradient(120deg,#0b1a3d 0%,#2b1b7a 55%,#7a1fa2 100%);color:#f4f7fb}
+.ap-blob{position:absolute;border-radius:50%;pointer-events:none}
+.ap-blob--a{width:300px;height:300px;right:-80px;top:-120px;background:radial-gradient(circle at 30% 30%,#ffb703,#ef476f 70%);opacity:.5}
+.ap-blob--b{width:240px;height:240px;left:38%;bottom:-150px;background:radial-gradient(circle at 40% 40%,#06d6a0,#118ab2 70%);opacity:.36}
+.ap-hero__txt{position:relative;z-index:1}
+.ap-hero h1{font-size:clamp(1.5rem,2.4vw,2rem);font-weight:700;letter-spacing:-.02em;color:#fff}
+.ap-hero p{margin-top:8px;color:rgba(244,247,251,.8);font-size:.92rem}
+
+.ap-alert{padding:13px 18px;border-radius:14px;font-size:.9rem;border:1px solid var(--line)}
+.ap-alert--ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,transparent);border-color:color-mix(in srgb,var(--ok) 38%,transparent)}
+.ap-alert--bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent);border-color:color-mix(in srgb,var(--bad) 38%,transparent)}
+
+/* tabs = status cards */
+.ap-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.ap-tab{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:2px;padding:16px 18px 16px 22px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--mute);text-decoration:none;font-size:.82rem;transition:transform .18s,border-color .18s}
+.ap-tab b{font-size:1.7rem;font-weight:700;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.ap-tab__bar{position:absolute;left:0;top:0;bottom:0;width:6px}
+.ap-tab:hover{transform:translateY(-2px);border-color:var(--accent)}
+.ap-tab.is-active{border-color:transparent;box-shadow:0 0 0 2px #6d4aff,0 12px 26px -12px rgba(109,74,255,.5);color:var(--ink);font-weight:700}
+
+.ap-emptybox{border:1px dashed var(--line);border-radius:18px;padding:36px;text-align:center;background:var(--card)}
+.ap-empty{color:var(--mute)}
+
+/* accordion items */
+.ap-item{border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.ap-item:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.ap-item[open]{box-shadow:0 14px 32px -18px rgba(76,56,200,.4)}
+.ap-item summary{display:flex;align-items:center;gap:14px;padding:15px 20px;cursor:pointer;list-style:none}
+.ap-item summary::-webkit-details-marker{display:none}
+.ap-item summary:hover{background:var(--soft)}
+.ap-item[open] summary{border-bottom:1px solid var(--line)}
+.ap-logo{width:46px;height:46px;border-radius:14px;object-fit:cover;flex:none;border:1px solid var(--line)}
+.ap-logo--empty{display:grid;place-items:center;font-weight:700;color:#fff;background:linear-gradient(135deg,#00a6d6,#7c3aed);border:0}
+.ap-sum{display:flex;flex-direction:column;min-width:0;flex:1}
+.ap-sum strong{color:var(--ink);font-size:.98rem}
+.ap-sum small{color:var(--mute);font-size:.8rem;margin-top:2px}
+.ap-badge{padding:4px 12px;border-radius:99px;font-size:.76rem;font-weight:700;text-transform:capitalize;white-space:nowrap}
+.ap-badge--pending{color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
+.ap-badge--approved{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.ap-badge--rejected{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.ap-chev{width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:0 4px 3px;transition:transform .2s;flex:none}
+.ap-item[open] .ap-chev{transform:rotate(-135deg);margin-bottom:-3px}
+
+.ap-body{padding:22px}
+.ap-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 28px;margin:0}
+.ap-grid div{min-width:0}
+.ap-full{grid-column:1/-1}
+.ap-grid dt{font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
+.ap-grid dd{margin:0;color:var(--ink);font-size:.92rem;line-height:1.55;word-break:break-word}
+.ap-grid a{color:var(--accent);font-weight:700}
+.ap-reason{padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--bad) 9%,transparent);border:1px solid color-mix(in srgb,var(--bad) 30%,transparent)}
+.ap-reason dd{color:var(--bad)}
+
+.ap-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px;padding-top:20px;border-top:1px solid var(--line);align-items:center}
+.ap-actions form{margin:0}
+.ap-reject{display:flex;gap:8px;flex:1;min-width:260px}
+.ap-reject input{flex:1;min-width:0;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;font-size:.9rem}
+.ap-reject input:focus{outline:2px solid #6d4aff;outline-offset:1px;border-color:transparent}
+.ap-btn{padding:10px 18px;border:1px solid transparent;border-radius:12px;font-weight:700;font-size:.88rem;cursor:pointer;font-family:inherit;transition:transform .15s,filter .15s}
+.ap-btn:hover{transform:translateY(-1px);filter:brightness(1.07)}
+.ap-btn--ok{background:linear-gradient(135deg,#10b981,#0d9488);color:#fff}
+.ap-btn--bad{background:linear-gradient(135deg,#ef4444,#be123c);color:#fff}
+.ap-btn--edit{background:var(--soft);color:var(--ink);text-decoration:none;display:inline-block;border-color:var(--line)}
+.ap-btn--del{background:color-mix(in srgb,var(--bad) 11%,transparent);border-color:color-mix(in srgb,var(--bad) 38%,transparent);color:var(--bad)}
+.ap a:focus-visible,.ap button:focus-visible,.ap input:focus-visible,.ap summary:focus-visible{outline:2px solid #a78bfa;outline-offset:2px}
+
+/* delete modal (JS: .is-open) */
+.ap-modal{--m-bg:var(--pop);--m-ink:var(--ink);--m-mute:var(--mute);--m-line:var(--line);--m-soft:var(--soft);--m-bad:#dc2626;--m-bad-ink:#fff;position:fixed;inset:0;z-index:999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(8,12,28,.64);backdrop-filter:blur(4px)}
+[data-theme="dark"] .ap-modal{--m-bad:#f87171;--m-bad-ink:#2b0707}
+.ap-modal.is-open{display:flex}
+.ap-modal__box{width:100%;max-width:440px;padding:26px;border-radius:22px;background:var(--m-bg);border:1px solid var(--m-line);box-shadow:0 24px 60px -16px rgba(0,0,0,.5);color:var(--m-ink)}
+.ap-modal__box h3{margin:0 0 8px;font-size:1.2rem;font-weight:700;color:var(--m-ink)}
+.ap-modal__box p{margin:0 0 22px;font-size:.92rem;color:var(--m-mute);line-height:1.55}
+.ap-modal__box strong{color:var(--m-ink)}
+.ap-modal__actions{display:flex;justify-content:flex-end;gap:10px;margin:0}
+.ap-modal__btn{padding:10px 18px;border-radius:12px;font:inherit;font-size:.9rem;font-weight:700;cursor:pointer;border:1px solid var(--m-line);background:var(--m-soft);color:var(--m-ink);transition:filter .15s}
+.ap-modal__btn:hover{filter:brightness(1.08)}
+.ap-modal__btn--danger{background:var(--m-bad);border-color:transparent;color:var(--m-bad-ink)}
+.ap-modal__btn:focus-visible{outline:2px solid #a78bfa;outline-offset:2px}
+
+@media (max-width:900px){.ap-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){.ap-grid{grid-template-columns:1fr}.ap-reject{flex-direction:column;min-width:0;width:100%}.ap-hero{padding:22px}.ap-item summary{flex-wrap:wrap}}
+@media (prefers-reduced-motion:reduce){.ap-tab,.ap-btn,.ap-chev{transition:none}}

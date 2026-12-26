@@ -1,0 +1,76 @@
+/* File: Public/assets/css/pass.css - EventSphere entry pass (poster style). Pass hamesha safed (print jaisa), page theme alag. */
+.xp-stage{--xp-notch:#eef1f6;display:flex;justify-content:center;padding:26px 16px;border-radius:20px;background:var(--xp-notch)}
+html[data-theme="dark"] .xp-stage{--xp-notch:#0f1a2e}
+
+.xp{position:relative;width:360px;max-width:100%;box-sizing:border-box;background:#fff;color:#111827;border-radius:28px;overflow:hidden;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;box-shadow:0 18px 44px rgba(15,23,42,.22)}
+.xp *{box-sizing:border-box}
+.xp-top{display:flex;justify-content:space-between;align-items:center;padding:18px 22px 0}
+.xp-brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:.9rem;letter-spacing:.02em}
+.xp-logo{width:28px;height:28px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;background:#0b1220;color:#fff;font-size:.7rem;font-weight:800}
+.xp-year{font-weight:800;font-size:.85rem;padding:4px 10px;border-radius:99px;background:#f1f5f9}
+
+.xp-head{text-align:center;padding:14px 18px 0}
+.xp-pre{margin:0;font-size:.72rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:#334155}
+.xp-title{margin:6px 0 0;line-height:.98;font-weight:900;letter-spacing:-.03em;word-break:break-word}
+.xp-w{display:inline-block;white-space:nowrap}
+.xp-tag{margin:8px 0 0;font-size:.95rem;font-weight:700;font-style:italic;color:#1e293b}
+
+.xp-ribbon{position:relative;margin:16px 14px 0;height:44px;background:#e11d2e;color:#fff;display:flex;align-items:center;justify-content:center}
+.xp-ribbon span{font-weight:900;font-size:1.25rem;letter-spacing:.14em}
+.xp-ribbon::before,.xp-ribbon::after{content:"";position:absolute;top:0;width:0;height:0;border-top:22px solid transparent;border-bottom:22px solid transparent}
+.xp-ribbon::before{left:0;border-left:14px solid #fff}
+.xp-ribbon::after{right:0;border-right:14px solid #fff}
+
+.xp-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;list-style:none;margin:14px 0 0;padding:0 14px}
+.xp-chips li{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1.5px solid #cbd5e1;border-radius:99px;font-size:.78rem;font-weight:700;color:#0f172a;background:#fff}
+.xp-chips svg{width:15px;height:15px;flex:none;fill:none;stroke:#e11d2e;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.xp-art{position:relative;height:190px;margin:14px 0 0;overflow:hidden;background:#fde7f1}
+.xp-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.xp-scene{position:absolute;inset:0;width:100%;height:100%}
+
+.xp-who{display:flex;justify-content:space-between;gap:12px;padding:16px 22px 14px}
+.xp-who span,.xp-stub span{display:block;font-size:.64rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#64748b}
+.xp-who b{display:block;margin-top:2px;font-size:1.05rem;font-weight:800}
+.xp-time{text-align:right}
+
+.xp-cut{position:relative;margin:0 22px;border-top:2px dashed #cbd5e1;height:0}
+.xp-cut::before,.xp-cut::after{content:"";position:absolute;top:-14px;width:28px;height:28px;border-radius:50%;background:var(--xp-notch)}
+.xp-cut::before{left:-36px}.xp-cut::after{right:-36px}
+.xp-cut i{display:none}
+
+.xp-stub{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:18px 22px 16px}
+.xp-id{display:block;margin:4px 0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.5rem;font-weight:800;letter-spacing:.06em;color:#0b1220}
+.xp-stub small{display:block;font-size:.68rem;color:#64748b;max-width:170px}
+.xp-qr{width:96px;height:96px;flex:none;padding:6px;border:1.5px solid #e2e8f0;border-radius:12px;background:#fff;display:grid;place-items:center;font-size:.6rem;font-family:ui-monospace,monospace;text-align:center;word-break:break-all}
+.xp-qr img{width:100%;height:100%;image-rendering:pixelated;display:block}
+
+.xp-foot{display:flex;justify-content:space-between;padding:10px 22px;font-size:.66rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:linear-gradient(90deg,#00a6d6,#7c3aed,#e6007e,#f59e0b)}
+
+/* pass page */
+.pp-grid{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:24px;margin-top:18px;align-items:start}
+.pp-side{display:grid;gap:16px}
+.pp-card{padding:20px;border:1px solid var(--pp-line);border-radius:16px;background:var(--pp-card)}
+.pp-card h2{margin:0 0 10px;font-size:1.02rem}
+.pp-card p,.pp-card li{font-size:.9rem;color:var(--pp-mute)}
+.pp-card ul{margin:0;padding-left:18px;display:grid;gap:6px}
+.pp-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.pp-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border:1px solid var(--pp-line);border-radius:12px;background:transparent;color:var(--pp-ink);font:inherit;font-size:.9rem;font-weight:700;cursor:pointer;text-decoration:none}
+.pp-btn:hover{background:var(--pp-soft)}
+.pp-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pp-btn--primary{background:var(--pp-accent);border-color:var(--pp-accent);color:var(--pp-accent-ink)}
+.pp-btn--primary:hover{background:var(--pp-accent);filter:brightness(1.08)}
+.pp-btn:disabled{opacity:.6;cursor:wait}
+.pp-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.pp-tabs a{padding:7px 14px;border:1px solid var(--pp-line);border-radius:99px;color:var(--pp-mute);font-size:.84rem;font-weight:600;text-decoration:none}
+.pp-tabs a[aria-current="page"]{background:var(--pp-accent);border-color:var(--pp-accent);color:var(--pp-accent-ink)}
+.pp{color:var(--pp-ink)}
+html{--pp-ink:#0f172a;--pp-mute:#64748b;--pp-line:#e2e8f0;--pp-card:#fff;--pp-soft:#f1f5f9;--pp-accent:#0284c7;--pp-accent-ink:#fff}
+html[data-theme="dark"]{--pp-ink:#fff;--pp-mute:rgba(255,255,255,.64);--pp-line:rgba(255,255,255,.12);--pp-card:rgba(255,255,255,.03);--pp-soft:rgba(255,255,255,.07);--pp-accent:#38bdf8;--pp-accent-ink:#04141f}
+@media (max-width:980px){.pp-grid{grid-template-columns:1fr}}
+@media print{body *{visibility:hidden!important}.xp-stage,.xp-stage *{visibility:visible!important}.xp-stage{position:absolute;left:0;top:0;background:#fff!important;--xp-notch:#fff}.xp{box-shadow:none}}
+
+/* onboarding mein pass ki grid */
+.ob-passes{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,420px));gap:24px}
+.ob-passwrap .ob-actions{margin-top:12px}

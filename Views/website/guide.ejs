@@ -1,0 +1,156 @@
+<%- include('../partials/website/top', { active: 'guide' }) %>
+<%
+  var ico = function (d, w) { return '<svg viewBox="0 0 24 24" width="' + (w || 22) + '" height="' + (w || 22) + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
+  var I = {
+    user: ico('<circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0116 0"/>'),
+    qr: ico('<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v6h-3"/>'),
+    mark: ico('<path d="M7 4h10a1 1 0 011 1v15l-6-4-6 4V5a1 1 0 011-1z"/>'),
+    chat: ico('<path d="M4 5h16a1 1 0 011 1v10a1 1 0 01-1 1h-9l-5 4v-4H4a1 1 0 01-1-1V6a1 1 0 01-1-1z"/>'),
+    build: ico('<path d="M3 21h18M5 21V8l7-4 7 4v13M9 21v-6h6v6"/>'),
+    doc: ico('<path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/>'),
+    booth: ico('<path d="M4 9l2-5h12l2 5M4 9v11h16V9M4 9h16M10 20v-5h4v5"/>'),
+    chart: ico('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
+    cal: ico('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>'),
+    ok: ico('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>'),
+    map: ico('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>')
+  };
+  var guides = {
+    attendee: { label: 'Attendee guide', steps: [
+      ['Create your account', 'Click Register, choose Attendee, fill in your details and confirm the code sent to your email.', I.user, 'Create account', '/auth/register?role=attendee'],
+      ['Pick an expo and get your QR pass', 'Open Expos, choose an event and press Get attendee pass. Your QR entry pass is saved in your dashboard.', I.qr, 'Browse expos', '/work'],
+      ['Bookmark sessions', 'Open the expo schedule and press Bookmark on the talks and workshops you want to attend.', I.mark, 'Log in to bookmark', '/auth/login'],
+      ['Chat with exhibitors', 'Open the Exhibitors tab of an expo, pick a company and send a message from your dashboard.', I.chat, 'Browse exhibitors', '/exhibitors']
+    ] },
+    exhibitor: { label: 'Exhibitor guide', steps: [
+      ['Register your company', 'Click Register, choose Exhibitor and complete your company profile with logo, category and products.', I.build, 'Register company', '/auth/register?role=exhibitor'],
+      ['Upload documents and wait for approval', 'Add the requested documents. The organizer reviews your application and you are notified once it is decided.', I.doc, 'Log in', '/auth/login'],
+      ['Pick a booth on the floor plan', 'Open Booths, choose an available booth by zone and price, then pay securely online to confirm it.', I.booth, 'See booth pricing', '/pricing'],
+      ['Manage leads and messages', 'Answer visitor messages, add your products and track who viewed your company from the dashboard.', I.chart, 'Open dashboard', '/auth/login']
+    ] },
+    organizer: { label: 'Organizer guide', steps: [
+      ['Create the expo', 'From the admin dashboard press New expo and add the title, dates, venue, banner and number of booths.', I.cal, 'Talk to us', '/contact'],
+      ['Set up floor plan booths', 'Add booths with number, zone, size and price so exhibitors can see exactly what is available.', I.map, 'See booth zones', '/pricing'],
+      ['Approve exhibitors and add sessions', 'Review applications, approve or reject them, then publish the talks, speakers and halls.', I.ok, 'See the services', '/services'],
+      ['Track live analytics', 'Watch registrations, booth sales and feedback on the dashboard and export the reports you need.', I.chart, 'Explore services', '/services']
+    ] }
+  };
+  var order = ['attendee', 'exhibitor', 'organizer'];
+  var roleIc = { attendee: I.user, exhibitor: I.booth, organizer: I.build };
+  var roleTx = { attendee: 'Get your pass, follow sessions and meet exhibitors.', exhibitor: 'Register your company, get approved and book a booth.', organizer: 'Create the expo, allocate booths and track everything.' };
+  var UP = ico('<path d="M7 17L17 7"/><path d="M8.5 7H17v8.5"/>', 16), ARR = ico('<path d="M5 12h14M13 6l6 6-6 6"/>', 16);
+  var faqs = [
+    ['I did not get my verification code', 'Check your spam folder first, then request a new code from the verification screen. Codes expire after a short time, so use the newest one.'],
+    ['My exhibitor account is still pending', 'New exhibitor accounts are reviewed by the organizer. You will be able to book a booth as soon as the account is approved.'],
+    ['My booth payment did not go through', 'Open Booths in your dashboard and check the payment status. If money left your account but the booth shows as available, contact support with your order ID.'],
+    ['Where is my QR entry pass?', 'Log in as an attendee, open your expo and go to My pass. Show the QR code at the gate.']
+  ];
+%>
+<main id="main" class="pg-soft">
+
+  <section class="gvh">
+    <div class="gvh__box">
+      <span class="gvh__g gvh__g--a" aria-hidden="true"></span><span class="gvh__g gvh__g--b" aria-hidden="true"></span>
+      <div class="gvh__top">
+        <div class="gvh__copy">
+          <span class="gvh__pill"><i aria-hidden="true"><%- ico('<path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/>', 15) %></i>User guide</span>
+          <h1>Learn EventSphere in <em>minutes</em></h1>
+          <p>Pick your role, follow four short steps and you are ready, from sign-up to your first expo.</p>
+          <div class="gvh__btns"><a class="gvh__go" href="#gv-steps"><span>Start the guide</span><i aria-hidden="true"><%- UP %></i></a><a class="gvh__ghost" href="#gv-help">Troubleshooting</a></div>
+        </div>
+        <div class="gvh__art" aria-hidden="true">
+          <div class="gvh__card">
+            <small>Your first expo</small>
+            <ul>
+              <li><i><%- ico('<path d="M5 12.5l4.2 4.2L19 7"/>', 14) %></i>Account created</li>
+              <li><i><%- ico('<path d="M5 12.5l4.2 4.2L19 7"/>', 14) %></i>Pass saved</li>
+              <li><i><%- ico('<path d="M5 12.5l4.2 4.2L19 7"/>', 14) %></i>Session bookmarked</li>
+              <li><i><%- ico('<path d="M5 12.5l4.2 4.2L19 7"/>', 14) %></i>Message sent</li>
+            </ul>
+            <div class="gvh__bar"><b></b></div>
+          </div>
+          <span class="gvh__chip gvh__chip--a"><%- ico('<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v6h-3"/>', 16) %>QR pass ready</span>
+          <span class="gvh__chip gvh__chip--b"><%- ico('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>', 16) %>Booth confirmed</span>
+        </div>
+      </div>
+      <div class="gvh__roles">
+        <% order.forEach(function (k) { %>
+        <a class="gvh__r" href="/guide?role=<%= k %>#gv-steps" data-gvrole="<%= k %>">
+          <span class="gvh__ri"><%- roleIc[k] %></span>
+          <span class="gvh__rt"><b><%= guides[k].label %></b><small><%= roleTx[k] %></small></span>
+          <i aria-hidden="true"><%- ARR %></i>
+        </a>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <section class="gv" id="gv-steps" data-gd aria-labelledby="gvT">
+    <div class="gv__head">
+      <div><span class="gv__tag">Step by step</span><h2 id="gvT">Follow the steps for <em>your role</em></h2></div>
+      <div class="gv__tabs" role="tablist" aria-label="Choose a guide">
+        <% order.forEach(function (k) { %><button class="gv__tab<%= tab === k ? ' is-on' : '' %>" type="button" role="tab" aria-selected="<%= tab === k %>" data-gdtab="<%= k %>"><%- roleIc[k] %><span><%= guides[k].label.replace(' guide', '') %></span></button><% }) %>
+      </div>
+    </div>
+
+    <% order.forEach(function (k) { var st = guides[k].steps; %>
+    <div class="gv__pane" data-gdpane="<%= k %>"<%- tab === k ? '' : ' hidden' %>>
+      <ol class="gv__nav">
+        <% st.forEach(function (s, i) { %>
+        <li><button type="button" class="gv__s<%= i === 0 ? ' is-on' : '' %>" data-gdstep="<%= i %>"><b>0<%= i + 1 %></b><span><%= s[0] %></span><i aria-hidden="true"><%- ARR %></i></button></li>
+        <% }) %>
+      </ol>
+      <div class="gv__views">
+        <% st.forEach(function (s, i) { %>
+        <article class="gv__v" data-gdview="<%= i %>"<%- i === 0 ? '' : ' hidden' %>>
+          <span class="gv__big" aria-hidden="true">0<%= i + 1 %></span>
+          <span class="gv__ic"><%- s[2].replace(/width="22"/, 'width="30"').replace(/height="22"/, 'height="30"') %></span>
+          <small class="gv__of">Step <%= i + 1 %> of <%= st.length %></small>
+          <h3><%= s[0] %></h3>
+          <p><%= s[1] %></p>
+          <div class="gv__prog" aria-hidden="true"><i data-w="<%= Math.round((i + 1) / st.length * 100) %>"></i></div>
+          <div class="gv__act">
+            <a class="gv__go" href="<%= s[4] %>"><span><%= s[3] %></span><i aria-hidden="true"><%- UP %></i></a>
+            <button type="button" class="gv__next" data-gdnext><%= i === st.length - 1 ? 'Start over' : 'Next step' %> <%- ARR %></button>
+          </div>
+        </article>
+        <% }) %>
+      </div>
+    </div>
+    <% }) %>
+    <noscript><style>.gv__v[hidden]{display:block!important}</style></noscript>
+  </section>
+
+  <section class="gvq" id="gv-help" aria-labelledby="gvqT">
+    <div class="gvq__in">
+      <div class="gvq__side">
+        <span class="gv__tag">Help</span>
+        <h2 id="gvqT">Quick <em>troubleshooting</em></h2>
+        <p>The four things people ask us most, answered in a line or two.</p>
+        <a class="gvq__mail" href="/contact"><span><%- ico('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 8l9 6 9-6"/>', 20) %></span><b>Still stuck?</b><small>Message our team</small></a>
+      </div>
+      <div class="gvq__list" data-gvq>
+        <% faqs.forEach(function (f, i) { %>
+        <div class="gvq__i<%= i === 0 ? ' is-open' : '' %>">
+          <h3><button type="button" class="gvq__q" aria-expanded="<%= i === 0 ? 'true' : 'false' %>" aria-controls="gvqa<%= i %>"><b>0<%= i + 1 %></b><span><%= f[0] %></span><i aria-hidden="true"></i></button></h3>
+          <div class="gvq__a" id="gvqa<%= i %>"><div><p><%= f[1] %></p></div></div>
+        </div>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <section class="gvs">
+    <div class="gvs__card">
+      <span class="gvs__g" aria-hidden="true"></span>
+      <div><h2>Still need help setting up your expo or booth?</h2><p>Our team reads every message and replies as soon as possible.</p></div>
+      <div class="gvs__btns"><a class="gv__main" href="/contact">Contact support <%- UP %></a><a class="gv__ghost" href="/services">See all services</a></div>
+    </div>
+  </section>
+</main>
+
+<script>
+  document.querySelectorAll('.gv__prog i[data-w]').forEach(function (el) {
+    el.style.width = el.dataset.w + '%';
+  });
+</script>
+<%- include('../partials/website/bottom') %>

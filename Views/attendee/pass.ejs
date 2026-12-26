@@ -1,0 +1,62 @@
+<%- include('../partials/header', { title: 'My Pass · EventSphere', crumb: 'My Pass' }) %>
+<link rel="stylesheet" href="/assets/css/pass.css" />
+<%
+  var success = typeof success !== 'undefined' ? success : null;
+  var autoDownload = typeof autoDownload !== 'undefined' ? autoDownload : false;
+%>
+
+    <main class="page pp">
+
+      <div class="pagehead">
+        <div class="pagehead__title">
+          <h1>My entry pass</h1>
+          <p class="pagehead__sub">Download it as a PDF or show the QR code at the entrance gate.</p>
+        </div>
+      </div>
+
+      <% if (success) { %><p role="status"><span class="badge badge--ok"><%= success %></span></p><% } %>
+
+      <% if (passes.length > 1) { %>
+      <nav class="pp-tabs" aria-label="Your passes">
+        <% passes.forEach(function (p) { %><a href="/attendee/pass/<%= p.id %>" <%= p.id === current.id ? 'aria-current=page' : '' %>><%= p.event.title %></a><% }); %>
+      </nav>
+      <% } %>
+
+      <div class="pp-grid">
+        <%- include('../partials/attendee-pass', { pass: current }) %>
+
+        <div class="pp-side">
+          <section class="pp-card">
+            <h2><%= current.event.title %></h2>
+            <p>Pass ID <strong style="font-family:ui-monospace,Menlo,Consolas,monospace"><%= current.code %></strong>. This ID is unique to you and this expo.</p>
+            <div class="pp-actions">
+              <button type="button" class="pp-btn pp-btn--primary" data-pass-dl="<%= current.code %>" <%= autoDownload ? 'data-auto' : '' %>>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 20h16"/></svg><span>Download PDF</span>
+              </button>
+              <button type="button" class="pp-btn" data-pass-print>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg><span>Print</span>
+              </button>
+            </div>
+          </section>
+          <section class="pp-card">
+            <h2>At the gate</h2>
+            <ul>
+              <li>Show the QR code or tell the staff your pass ID.</li>
+              <li>Carry a valid photo ID that matches the name on the pass.</li>
+              <li>Each pass admits one person.</li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="toasts" aria-live="polite"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="/assets/js/pass.js"></script>
+<script src="/assets/js/app.js" defer></script>
+</body>
+</html>

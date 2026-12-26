@@ -1,0 +1,223 @@
+<%- include('../partials/header', { title: 'Attendees · EventSphere', crumb: 'Attendees' }) %>
+<link rel="stylesheet" href="/assets/css/admin-attendees.css" />
+<link rel="stylesheet" href="/assets/css/exhibitor-dashboard.css" />
+<%
+  var fmt = function (x) { return new Date(x).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); };
+  var qs = function (over) {
+    var o = Object.assign({ q: filters.q, pass: filters.pass, expo: filters.expo }, over);
+    var s = Object.keys(o).filter(function (k) { return o[k]; }).map(function (k) { return k + '=' + encodeURIComponent(o[k]); }).join('&');
+    return '/admin/attendees' + (s ? '?' + s : '');
+  };
+  var fixPhone = function (v) {
+    var d = String(v || '').replace(/\D/g, '');
+    if (!d) return '';
+    if (d.indexOf('0092') === 0) d = d.slice(4);
+    else if (d.indexOf('92') === 0 && d.length >= 12) d = d.slice(2);
+    if (d.charAt(0) !== '0') d = '0' + d;
+    return d;
+  };
+  var checkin = typeof checkin !== 'undefined' ? checkin : null;
+  var icon = {
+    users: '<path d="M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19M10 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM20 19v-1.5a3.5 3.5 0 0 0-2.6-3.4M15.5 5.2a3 3 0 0 1 0 5.6"/>',
+    ticket: '<path d="M3 9a2 2 0 0 0 0 6v2a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-2a2 2 0 0 1 0-6V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1zM14 6v12"/>',
+    clock: '<path d="M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/>',
+    stack: '<path d="m12 3 9 5-9 5-9-5 9-5zM3 13l9 5 9-5"/>',
+    check: '<path d="m5 12 5 5 9-10"/>'
+  };
+  var kpis = [['Attendees', stats.all, 'users', 'c1'], ['With a pass', stats.withPass, 'ticket', 'c4'], ['No pass yet', stats.noPass, 'clock', 'c3'], ['Passes issued', stats.passes, 'stack', 'c2'], ['Checked in', stats.checkedIn, 'check', 'c5']];
+%>
+
+    <main class="page aa">
+
+      <header class="aa-hero">
+        <span class="aa-blob aa-blob--a" aria-hidden="true"></span>
+        <span class="aa-blob aa-blob--b" aria-hidden="true"></span>
+        <div class="aa-hero__txt">
+          <h1>Attendees</h1>
+          <p>Everyone who signed up as an attendee, their profile and entry passes.</p>
+        </div>
+      </header>
+
+      <% if (error) { %><p class="aa-flash is-bad" role="alert"><%= error %></p><% } %>
+      <% if (checkin) { %><p class="aa-flash <%= checkin.ok ? (checkin.warn ? 'is-warn' : 'is-ok') : 'is-bad' %>" role="status"><%= checkin.text %></p><% } %>
+
+      <section class="aa-kpis" aria-label="Summary">
+        <% kpis.forEach(function (k) { %>
+          <article class="aa-kpi">
+            <span class="aa-kpi__ico <%= k[3] %>"><svg viewBox="0 0 24 24" aria-hidden="true"><%- icon[k[2]] %></svg></span>
+            <div><span><%= k[0] %></span><b><%= k[1] %></b></div>
+          </article>
+        <% }); %>
+      </section>
+
+      <section class="aa-card aa-checkin">
+        <div><h2>Gate check-in</h2><p class="aa-muted">Type or scan the pass ID (for example ATT-123456) to verify and mark the attendee as checked in.</p></div>
+        <form action="/admin/attendees/checkin" method="POST">
+          <input type="hidden" name="_csrf" value="<%= csrf %>" />
+          <input class="aa-input" name="code" maxlength="30" placeholder="ATT-123456" aria-label="Pass ID" autocomplete="off" />
+          <button class="aa-btn aa-btn--primary" type="submit">Check in</button>
+        </form>
+      </section>
+
+      <form class="aa-filters" method="GET" action="/admin/attendees">
+        <input class="aa-input" type="search" name="q" value="<%= filters.q %>" placeholder="Search name or email..." aria-label="Search" />
+        <select class="aa-input" name="pass" aria-label="Pass status">
+          <option value="">All attendees</option>
+          <option value="with" <%= filters.pass === 'with' ? 'selected' : '' %>>With a pass</option>
+          <option value="without" <%= filters.pass === 'without' ? 'selected' : '' %>>No pass yet</option>
+          <option value="incomplete" <%= filters.pass === 'incomplete' ? 'selected' : '' %>>Profile incomplete</option>
+        </select>
+        <select class="aa-input" name="expo" aria-label="Expo">
+          <option value="">Any expo</option>
+          <% expos.forEach(function (e) { %><option value="<%= e._id %>" <%= filters.expo === String(e._id) ? 'selected' : '' %>><%= e.title %></option><% }); %>
+        </select>
+        <button class="aa-btn aa-btn--primary" type="submit">Filter</button>
+        <% if (filters.q || filters.pass || filters.expo) { %><a class="aa-btn" href="/admin/attendees">Clear</a><% } %>
+      </form>
+
+      <% if (!rows.length) { %>
+        <section class="aa-card"><p class="aa-muted">No attendees found.</p></section>
+      <% } else { %>
+      <section class="aa-card aa-card--flush">
+        <div class="aa-wrap">
+          <table class="aa-table">
+            <thead><tr><th>Attendee</th><th>Phone</th><th>City</th><th>Entry passes</th><th>Profile</th><th>Joined</th><th class="aa-right">Actions</th></tr></thead>
+            <tbody>
+              <% rows.forEach(function (r) { %>
+              <tr>
+                <td data-l="Attendee">
+                  <div class="aa-who">
+                    <span class="aa-av"><% if (r.img) { %><img src="<%= r.img %>" alt="" referrerpolicy="no-referrer" onerror="this.remove()" /><% } %><%= (r.name || '?').charAt(0).toUpperCase() %></span>
+                    <div><strong><%= r.name %></strong><span class="aa-muted"><%= r.email %></span></div>
+                  </div>
+                </td>
+                <td data-l="Phone"><% if (r.phone) { %><span class="aa-pill aa-pill--ok"><%= fixPhone(r.phone) %></span><% } else { %><span class="aa-pill">No phone</span><% } %></td>
+                <td data-l="City"><% if (r.city) { %><span class="aa-city"><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/></svg><%= r.city %></span><% } else { %><span class="aa-muted">-</span><% } %></td>
+                <td data-l="Entry passes">
+                  <% if (!r.passes.length) { %><span class="aa-pill">No pass</span><% } else { %>
+                    <% r.passes.forEach(function (p) { %><span class="aa-pass aa-pass--<%= p.status %>" title="<%= p.title %>"><%= p.code %><% if (p.status === 'attended') { %> &#10003;<% } %></span> <% }); %>
+                  <% } %>
+                </td>
+                <td data-l="Profile"><span class="aa-pill <%= r.profileDone ? 'aa-pill--ok' : 'aa-pill--warn' %>"><%= r.profileDone ? 'Complete' : 'Incomplete' %></span></td>
+                <td data-l="Joined"><%= r.joined ? fmt(r.joined) : '-' %></td>
+                <td class="aa-right"><button type="button" class="aa-btn aa-btn--sm aa-more" data-aa="<%= JSON.stringify(Object.assign({}, r, { phone: fixPhone(r.phone) })) %>">View details</button></td>
+              </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <% if (pages > 1) { %>
+      <nav class="aa-pager" aria-label="Pages">
+        <% if (page > 1) { %><a class="aa-btn aa-btn--sm" href="<%= qs({ page: page - 1 }) %>">&larr; Prev</a><% } %>
+        <span class="aa-muted">Page <%= page %> of <%= pages %> &middot; <%= total %> attendees</span>
+        <% if (page < pages) { %><a class="aa-btn aa-btn--sm" href="<%= qs({ page: page + 1 }) %>">Next &rarr;</a><% } %>
+      </nav>
+      <% } %>
+      <% } %>
+    </main>
+  </div>
+</div>
+
+<dialog class="xcm" id="aaDlg" aria-label="Attendee details">
+  <aside class="xcm__side">
+    <span class="xcm__badge" id="aaBadge"></span>
+    <h2 class="xcm__name" id="aaName"></h2>
+    <div class="xcm__tags" id="aaTags"></div>
+    <span class="xcm__pill" id="aaPill"></span>
+    <div class="xcm__stats" id="aaStats"></div>
+  </aside>
+  <div class="xcm__main">
+    <button type="button" class="xcm__x" data-aa-close aria-label="Close">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <section class="xcm__sec"><h4>Contact</h4><div class="xcm__info" id="aaContact"></div></section>
+    <section class="xcm__sec" id="aaMoreSec" hidden><h4>Profile</h4><div class="xcm__info" id="aaMore"></div></section>
+    <section class="xcm__sec"><h4>Entry passes</h4><div class="xcm__info" id="aaPasses"></div></section>
+  </div>
+</dialog>
+
+<div class="toasts" aria-live="polite"></div>
+<script>
+  (function () {
+    var dlg = document.getElementById('aaDlg');
+    var root = document.documentElement;
+    var PAL = ['#d9f26a', '#f6d9fb', '#cdbdf5', '#bfeede', '#fbd3b8', '#c5d4fb'];
+    var SVG = {
+      mail: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3 7 9 6 9-6"/>',
+      tel: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+      pin: '<path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+      cal: '<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+      user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+      pass: '<path d="M3 9a2 2 0 0 0 0 6v2a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-2a2 2 0 0 1 0-6V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1zM14 6v12"/>'
+    };
+    var SKIP = { _id: 1, id: 1, name: 1, email: 1, phone: 1, city: 1, img: 1, passes: 1, profileDone: 1, joined: 1 };
+
+    function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }
+    function card(icon, label, value) {
+      var c = el('div', 'xcm__card' + (String(value).length > 18 ? ' is-wide' : ''));
+      var i = el('span', 'xcm__ico');
+      i.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + SVG[icon] + '</svg>';
+      var d = el('div'); d.appendChild(el('small', '', label));
+      var b = el('b', '', value); b.title = value; d.appendChild(b);
+      c.appendChild(i); c.appendChild(d); return c;
+    }
+    function human(k) { return k.replace(/([A-Z])/g, ' $1').replace(/_/g, ' ').replace(/^./, function (m) { return m.toUpperCase(); }); }
+    function fmt(x) { var d = new Date(x); return isNaN(d) ? '-' : d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); }
+
+    function fill(r) {
+      var name = r.name || '?', h = 0;
+      name.split('').forEach(function (ch) { h = (h * 31 + ch.charCodeAt(0)) >>> 0; });
+      dlg.style.setProperty('--xc-hero', PAL[h % PAL.length]);
+      var badge = document.getElementById('aaBadge'); badge.textContent = '';
+      if (r.img) { var im = el('img'); im.src = r.img; im.alt = ''; im.referrerPolicy = 'no-referrer'; im.onerror = function () { im.remove(); badge.textContent = name.charAt(0).toUpperCase(); }; badge.appendChild(im); }
+      else badge.textContent = name.charAt(0).toUpperCase();
+      document.getElementById('aaName').textContent = name;
+      var tags = document.getElementById('aaTags'); tags.textContent = '';
+      if (r.city) tags.appendChild(el('span', '', r.city));
+      tags.appendChild(el('span', '', r.profileDone ? 'Profile complete' : 'Profile incomplete'));
+      var passes = r.passes || [];
+      var attended = passes.filter(function (p) { return p.status === 'attended'; }).length;
+      document.getElementById('aaPill').textContent = passes.length ? passes.length + (passes.length > 1 ? ' entry passes' : ' entry pass') : 'No pass yet';
+      var st = document.getElementById('aaStats'); st.textContent = '';
+      [[passes.length, 'Passes'], [attended, 'Checked in']].forEach(function (x) { var d = el('div'); d.appendChild(el('b', '', String(x[0]))); d.appendChild(el('span', '', x[1])); st.appendChild(d); });
+
+      var ct = document.getElementById('aaContact'); ct.textContent = '';
+      ct.appendChild(card('mail', 'Email', r.email || '-'));
+      ct.appendChild(card('tel', 'Phone', r.phone || '-'));
+      ct.appendChild(card('pin', 'City', r.city || '-'));
+      ct.appendChild(card('cal', 'Joined', r.joined ? fmt(r.joined) : '-'));
+
+      var more = document.getElementById('aaMore'); more.textContent = '';
+      Object.keys(r).forEach(function (k) {
+        var v = r[k];
+        if (SKIP[k] || v === null || v === undefined || v === '' || typeof v === 'object') return;
+        more.appendChild(card('user', human(k), String(v)));
+      });
+      document.getElementById('aaMoreSec').hidden = !more.children.length;
+
+      var ps = document.getElementById('aaPasses'); ps.textContent = '';
+      if (!passes.length) { var e = el('div', 'xcm__card is-wide'); e.appendChild(el('div', '', 'No entry pass issued yet.')); ps.appendChild(e); }
+      passes.forEach(function (p) {
+        var c = card('pass', p.title || 'Entry pass', p.code + (p.status ? ' · ' + p.status : ''));
+        c.classList.add('is-wide'); ps.appendChild(c);
+      });
+    }
+
+    document.querySelectorAll('[data-aa]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var r; try { r = JSON.parse(btn.getAttribute('data-aa')); } catch (e) { return; }
+        fill(r);
+        if (dlg.showModal) { dlg.showModal(); root.classList.add('xcm-lock'); dlg.scrollTop = 0; }
+      });
+    });
+    dlg.addEventListener('click', function (e) {
+      if (e.target === dlg || (e.target.closest && e.target.closest('[data-aa-close]'))) dlg.close();
+    });
+    dlg.addEventListener('close', function () { root.classList.remove('xcm-lock'); });
+  })();
+</script>
+<script src="/assets/js/app.js" defer></script>
+</body>
+</html>

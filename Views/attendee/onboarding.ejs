@@ -1,0 +1,187 @@
+<%- include('../partials/header', { title: 'Get your pass · EventSphere', crumb: 'Overview' }) %>
+<link rel="stylesheet" href="/assets/css/onboarding.css" />
+<link rel="stylesheet" href="/assets/css/pass.css" />
+<link rel="stylesheet" href="/assets/css/attendee-dashboard.css" />
+<%
+  var d = function (x, o) { return new Date(x).toLocaleDateString('en-GB', Object.assign({ timeZone: 'UTC' }, o)); };
+  var range = function (e) { return d(e.startDate, { day: '2-digit', month: 'short' }) + ' - ' + d(e.endDate, { day: '2-digit', month: 'short', year: 'numeric' }); };
+  var p = profile || {};
+  var val = function (k) { return p[k] == null ? '' : p[k]; };
+  var first = (account && account.fullName ? account.fullName : 'there').split(' ')[0];
+  var steps = [
+    ['Complete your profile', 'Phone, city and a few details'],
+    ['Register for an expo', 'Pick the expo you want to attend'],
+    ['Get your entry pass', 'Download it with your QR code']
+  ];
+  var pct = [33, 66, 100][step - 1];
+  var ico = {
+    pin: '<path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+    cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    ok: '<path d="m5 12 5 5 9-10"/>'
+  };
+  var svg = function (k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + ico[k] + '</svg>'; };
+  var tint = ['ob-t1', 'ob-t2', 'ob-t3', 'ob-t4'];
+  var today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  var safeFirst = String(first).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; });
+  var nextCopy = [
+    ['Complete your profile to get your pass', 'Add your phone and city once. Then pick an expo and download your entry pass with a QR code.'],
+    ['Choose an expo to attend', 'Pick the expo you want to visit. Your entry pass is created as soon as you register.'],
+    ['Your entry pass is ready', 'Show your QR code at the gate. You can download it as a PDF any time.']
+  ][step - 1];
+  var kp = {
+    prof: '<path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/>',
+    cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    pass: '<path d="M3 9a2 2 0 0 0 0 6v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-3a2 2 0 0 1 0-6V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1z"/><path d="M14 5v14" stroke-dasharray="2 3"/>',
+    step: '<path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/>'
+  };
+  var kico = function (k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + kp[k] + '</svg>'; };
+%>
+
+    <main class="page ob">
+
+      <header class="ah-hero">
+        <span class="ah-blob ah-blob--a" aria-hidden="true"></span>
+        <span class="ah-blob ah-blob--b" aria-hidden="true"></span>
+        <div class="ah-head">
+          <span class="ah-tag"><i></i>Attendee dashboard</span>
+          <div class="ah-date"><%= today %></div>
+          <h1><%= step === 3 ? 'You are all set' : 'Welcome back' %>, <em><%- safeFirst %></em></h1>
+          <p><%= step === 3 ? 'Your entry pass is ready. Show it at the gate.' : 'Finish these 3 steps to unlock your schedule, exhibitors and messages.' %></p>
+        </div>
+        <div class="ah-actions">
+          <% if (step === 3) { %><a class="ah-btn" href="/attendee/dashboard">Go to dashboard</a><% } else { %><a class="ah-btn" href="#obProfile">Complete profile</a><% } %>
+          <a class="ah-btn ah-btn--ghost" href="/work">Browse expos</a>
+        </div>
+      </header>
+
+      <section class="ah-kpis" aria-label="Summary">
+        <article class="ah-kpi"><span class="ah-kpi__ico c1"><%- kico('prof') %></span><div><span class="ah-kpi__l">Profile</span><p class="ah-kpi__v ah-kpi__v--sm"><%= profileDone ? 'Complete' : 'Pending' %></p></div></article>
+        <article class="ah-kpi"><span class="ah-kpi__ico c2"><%- kico('cal') %></span><div><span class="ah-kpi__l">Open expos</span><p class="ah-kpi__v"><%= events.length %></p></div></article>
+        <article class="ah-kpi"><span class="ah-kpi__ico c4"><%- kico('pass') %></span><div><span class="ah-kpi__l">My passes</span><p class="ah-kpi__v"><%= passes.length %></p></div></article>
+        <article class="ah-kpi"><span class="ah-kpi__ico c3"><%- kico('step') %></span><div><span class="ah-kpi__l">Progress</span><p class="ah-kpi__v"><%= step %> <small>of 3</small></p></div></article>
+      </section>
+
+      <section class="ah-next" aria-label="Next step">
+        <span class="ah-next__tag"><%= step === 3 ? 'All done' : 'Next step' %></span>
+        <h2><%= nextCopy[0] %></h2>
+        <p><%= nextCopy[1] %></p>
+        <ol class="ah-steps">
+          <% steps.forEach(function (t, i) { var n = i + 1; %>
+          <li class="<%= n < step ? 'is-done' : (n === step ? 'is-now' : '') %>">
+            <span class="ah-steps__dot"><% if (n < step) { %><%- svg('ok') %><% } else { %><%= n %><% } %></span>
+            <b><%= t[0] %></b>
+            <small><%= t[1] %></small>
+          </li>
+          <% }); %>
+        </ol>
+        <div class="ah-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= pct %>"><i class="w<%= pct %>"></i></div>
+      </section>
+
+      <% if (success) { %><p role="status"><span class="badge badge--ok"><%= success %></span></p><% } %>
+      <% if (error) { %><p role="alert"><span class="badge badge--warn"><%= error %></span></p><% } %>
+
+      <% if (!profileDone || editing) { %>
+      <div class="ob-layout">
+        <form class="ob-panel" id="obProfile" action="/attendee/onboarding/profile" method="POST" novalidate>
+          <input type="hidden" name="_csrf" value="<%= csrf %>" />
+          <div class="ob-panel__head"><h2>Your profile</h2><span class="ob-hint">* required</span></div>
+
+          <p class="ob-group">Contact</p>
+          <div class="ob-grid">
+            <div class="ob-field"><label for="obPhone">Phone *</label>
+              <input class="ob-input" id="obPhone" name="phone" maxlength="30" required value="<%= val('phone') %>" placeholder="+92 300 1234567" autocomplete="tel" /></div>
+            <div class="ob-field"><label for="obCity">City *</label>
+              <input class="ob-input" id="obCity" name="city" maxlength="60" required value="<%= val('city') %>" placeholder="e.g. Lahore" autocomplete="address-level2" /></div>
+          </div>
+
+          <p class="ob-group">About you</p>
+          <div class="ob-grid">
+            <div class="ob-field"><label for="obOrg">Company / University</label>
+              <input class="ob-input" id="obOrg" name="organization" maxlength="80" value="<%= val('organization') %>" placeholder="e.g. LUMS, Systems Ltd" autocomplete="organization" /></div>
+            <div class="ob-field"><label for="obJob">Job title</label>
+              <input class="ob-input" id="obJob" name="jobTitle" maxlength="60" value="<%= val('jobTitle') %>" placeholder="e.g. Student, Software Engineer" autocomplete="organization-title" /></div>
+            <div class="ob-field ob-full"><label for="obInt">What are you interested in?</label>
+              <input class="ob-input" id="obInt" name="interests" maxlength="200" value="<%= val('interests') %>" placeholder="e.g. AI, food, education" /></div>
+          </div>
+
+          <div class="ob-actions">
+            <% if (profileDone) { %><a class="ob-btn" href="/attendee/onboarding">Cancel</a><% } %>
+            <button class="ob-btn ob-btn--primary" type="submit">Save &amp; continue</button>
+          </div>
+        </form>
+
+        <aside class="ob-aside">
+          <h2>What you unlock</h2>
+          <ul>
+            <li><%- svg('ok') %>Entry pass with unique ID and QR code</li>
+            <li><%- svg('ok') %>Your personal dashboard and countdown</li>
+            <li><%- svg('ok') %>Messages with organizers and exhibitors</li>
+            <li><%- svg('ok') %>Feedback and session schedule</li>
+          </ul>
+          <p>Your details are only shared with the organizers.</p>
+        </aside>
+      </div>
+      <% } else { %>
+      <section class="ob-panel ob-done">
+        <span class="ob-badge"><%- svg('ok') %></span>
+        <div class="ob-done__txt"><strong>Profile complete</strong><span><%= val('phone') %> &middot; <%= val('city') %><%= val('organization') ? ' · ' + val('organization') : '' %></span></div>
+        <a class="ob-btn ob-btn--sm" href="/attendee/onboarding?edit=1">Edit</a>
+      </section>
+      <% } %>
+
+      <% if (profileDone && !editing) { %>
+      <section class="ob-panel" aria-label="Open expos">
+        <div class="ob-panel__head"><h2><%= passes.length ? 'Register for another expo' : 'Choose an expo' %></h2></div>
+        <% if (!events.length) { %>
+          <p class="ob-muted"><%= passes.length ? 'You are registered for every open expo.' : 'No expo is open for registration right now. Please check back soon.' %></p>
+        <% } else { %>
+        <div class="ob-expos">
+          <% events.forEach(function (e, i) { %>
+          <article class="ob-expo">
+            <span class="ob-expo__bar <%= tint[i % tint.length] %>"></span>
+            <div class="ob-expo__body">
+              <% if (e.status === 'ongoing') { %><span class="ob-live"><i></i>Live now</span><% } %>
+              <h3><%= e.title %></h3>
+              <ul>
+                <li><%- svg('pin') %><%= e.location %></li>
+                <li><%- svg('cal') %><%= range(e) %></li>
+              </ul>
+              <form action="/attendee/onboarding/register/<%= e._id %>" method="POST">
+                <input type="hidden" name="_csrf" value="<%= csrf %>" />
+                <button class="ob-btn ob-btn--primary ob-btn--block" type="submit">Register &amp; get pass</button>
+              </form>
+            </div>
+          </article>
+          <% }); %>
+        </div>
+        <% } %>
+      </section>
+      <% } %>
+
+      <% if (passes.length) { %>
+      <section aria-label="Your entry passes">
+        <h2 class="ob-h2">Your entry pass<%= passes.length > 1 ? 'es' : '' %></h2>
+        <div class="ob-passes">
+          <% passes.forEach(function (r) { %>
+          <div class="ob-passwrap">
+            <%- include('../partials/attendee-pass', { pass: r }) %>
+            <div class="ob-actions ob-actions--left">
+              <a class="ob-btn ob-btn--primary" href="/attendee/pass/<%= r.id %>?download=1">Download PDF</a>
+              <a class="ob-btn" href="/attendee/pass/<%= r.id %>">Open pass</a>
+            </div>
+          </div>
+          <% }); %>
+        </div>
+      </section>
+      <% } %>
+
+    </main>
+  </div>
+</div>
+
+<div class="toasts" aria-live="polite"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="/assets/js/pass.js"></script>
+<script src="/assets/js/app.js" defer></script>
+</body>
+</html>

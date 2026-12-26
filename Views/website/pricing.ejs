@@ -1,0 +1,83 @@
+<%- include('../partials/website/top', { active: 'pricing' }) %>
+<%
+  var sty = function (v) { return v ? 'style="' + String(v).replace(/"/g, '&quot;') + '"' : ''; };
+  var ico = function (d, w) { return '<svg viewBox="0 0 24 24" width="' + (w || 18) + '" height="' + (w || 18) + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
+  var CHECK = ico('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>', 18), UP = ico('<path d="M7 17L17 7"/><path d="M8.5 7H17v8.5"/>', 16), ARROW = ico('<path d="M5 12h14M13 6l6 6-6 6"/>', 16);
+  var money = function (n) { return n > 0 ? '$' + Number(n).toLocaleString('en-US') : ''; };
+  var fd = function (d) { var x = new Date(d); return isNaN(x) ? '' : x.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
+  var meta = {
+    Standard: { tag: 'Great for first-time exhibitors', bg: 'linear-gradient(135deg,#e3e8f5,#f1f3fa)', perks: ['Aisle-facing booth', 'Listed in the exhibitor directory', 'Exhibitor pass code'] },
+    Premium: { tag: 'More footfall, better position', bg: 'radial-gradient(90% 120% at 90% 0%,#d9a6ff,transparent 60%),radial-gradient(80% 100% at 0% 100%,#ffb3a7,transparent 60%),#f6e7f6', perks: ['High-traffic location', 'Featured in the directory', 'Exhibitor pass code'] },
+    Corner: { tag: 'Two open sides, double visibility', bg: 'radial-gradient(90% 120% at 100% 0%,#ff9a8b,transparent 60%),radial-gradient(70% 100% at 0% 100%,#fcd34d,transparent 65%),#fff1e6', perks: ['Open on two sides', 'Extra display space', 'Exhibitor pass code'] },
+    VIP: { tag: 'The best spot on the floor', bg: 'radial-gradient(90% 120% at 100% 0%,#6d4aff,transparent 60%),radial-gradient(80% 100% at 0% 100%,#00a6d6,transparent 65%),#0b1a3d', perks: ['Prime central location', 'Top placement in the directory', 'Exhibitor pass code'], dark: true }
+  };
+%>
+<main id="main" class="pg-soft">
+
+  <section class="prh">
+    <div class="prh__panel">
+      <span class="prh__pill">Booth pricing</span>
+      <h1>Pick the booth that fits your <em>brand</em></h1>
+      <p>Four booth zones with live availability. Final prices are set by each organizer and shown below for every upcoming expo.</p>
+      <div class="prh__btns"><a class="btn-grad hx-btn" href="/auth/register?role=exhibitor">Register as exhibitor</a><a class="prh__ghost" href="/work">Browse expos</a></div>
+    </div>
+  </section>
+
+  <section class="pr" aria-labelledby="prT">
+    <div class="pr__head"><h2 id="prT">Booth zones</h2><p><%= hasData ? 'Price ranges and availability across all upcoming expos.' : 'Prices appear here once an organizer adds booths.' %></p></div>
+    <div class="pr__grid">
+      <% zones.forEach(function (z) { var m = meta[z.zone] || meta.Standard; var price = z.min ? (z.max > z.min ? money(z.min) + ' – ' + money(z.max) : money(z.min)) : ''; %>
+      <article class="prc<%= m.dark ? ' prc--dark' : '' %>">
+        <div class="prc__top" <%- sty('background:' + m.bg) %>>
+          <small><%= z.zone %></small>
+          <strong><%= price || 'Set by organizer' %><% if (price) { %><sub>per booth</sub><% } %></strong>
+          <p><%= m.tag %></p>
+          <a class="prc__btn" href="/auth/register?role=exhibitor">Book this zone <i><%- UP %></i></a>
+        </div>
+        <ul class="prc__list">
+          <li><%- CHECK %><span><b><%= z.available %></b> of <%= z.total %> booths available</span></li>
+          <% if (z.sizes.length) { %><li><%- CHECK %><span>Size: <%= z.sizes.join(', ') %></span></li><% } %>
+          <% m.perks.forEach(function (p) { %><li><%- CHECK %><span><%= p %></span></li><% }) %>
+        </ul>
+        <% if (z.total) { %><div class="prc__bar" aria-label="<%= z.booked %> booked"><i <%- sty('width:' + Math.round((z.booked / z.total) * 100) + '%') %>></i></div><% } %>
+      </article>
+      <% }) %>
+    </div>
+  </section>
+
+  <section class="pra" aria-labelledby="praT">
+    <div class="pra__head"><h2 id="praT">Availability by expo</h2><p>See which expos still have booths and what they cost.</p></div>
+    <% if (expos.length) { %>
+    <div class="pra__tbl" role="table" aria-label="Booth availability by expo">
+      <div class="pra__r pra__r--h" role="row"><span>Expo</span><span>Booths</span><span>Available</span><span>Booked</span><span>From</span><span class="pra__ac">Action</span></div>
+      <% expos.forEach(function (e) { var pct = e.total ? Math.round((e.booked / e.total) * 100) : 0; %>
+      <div class="pra__r" role="row">
+        <span class="pra__n"><b><%= e.title %></b><small><%= e.location %> &middot; <%= fd(e.startDate) %></small></span>
+        <span data-l="Booths"><%= e.total || '—' %></span>
+        <span data-l="Available"><em class="pra__a<%= e.available ? '' : ' is-zero' %>"><%= e.total ? e.available : '—' %></em></span>
+        <span data-l="Booked" class="pra__bk"><%= e.total ? e.booked : '—' %><i><b <%- sty('width:' + pct + '%') %>></b></i></span>
+        <span data-l="From"><%= e.from ? money(e.from) : '—' %></span>
+        <a class="pra__go" href="/expos/<%= e.id %>" aria-label="Show details of <%= e.title %>"><span>Show details</span><%- ARROW %></a>
+      </div>
+      <% }) %>
+    </div>
+    <% } else { %><div class="pra__empty">No upcoming expos right now. <a href="/work">See all expos</a></div><% } %>
+  </section>
+
+  <section class="prf" aria-labelledby="prfT">
+    <h2 id="prfT">Included with every booth</h2>
+    <div class="prf__grid">
+      <article class="prf__c prf__c--1"><span><%- ico('<path d="M4 9l2-5h12l2 5M4 9v11h16V9M4 9h16M10 20v-5h4v5"/>', 22) %></span><h3>Your own company page</h3><p>Logo, products and booth numbers appear in the public exhibitor directory.</p></article>
+      <article class="prf__c prf__c--2"><span><%- ico('<path d="M4 5h16a1 1 0 011 1v10a1 1 0 01-1 1h-9l-5 4v-4H4a1 1 0 01-1-1V6a1 1 0 011-1z"/>', 22) %></span><h3>Direct messages</h3><p>Visitors can message you from the platform and you reply from your dashboard.</p></article>
+      <article class="prf__c prf__c--3"><span><%- ico('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', 22) %></span><h3>Visitor insight</h3><p>See how many people viewed your company before and during the expo.</p></article>
+    </div>
+  </section>
+
+  <section class="prs">
+    <div class="prs__card">
+      <div><h2>Ready to reserve your booth?</h2><p>Register your company, get approved by the organizer, then pick a booth on the floor plan and pay online.</p></div>
+      <div class="prs__btns"><a class="prs__main" href="/auth/register?role=exhibitor">Register as exhibitor <%- UP %></a><a class="prs__ghost" href="/guide">Read the exhibitor guide</a></div>
+    </div>
+  </section>
+</main>
+<%- include('../partials/website/bottom') %>

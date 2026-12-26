@@ -1,0 +1,117 @@
+<%- include('../partials/header', { title: 'Feedback · EventSphere', crumb: 'Feedback' }) %>
+<%
+  var token = typeof csrf !== 'undefined' ? csrf : '';
+  var currentRole = typeof role !== 'undefined' ? role : 'all';
+  var day = function (d) { var x = new Date(d); return d && !isNaN(x) ? x.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'; };
+  var tabs = [['all', 'All'], ['open', 'Open'], ['resolved', 'Resolved']];
+  var types = [['all', 'All types'], ['suggestion', 'Suggestions'], ['issue', 'Issues']];
+  var roles = [['all', 'All roles'], ['exhibitor', 'Exhibitors'], ['attendee', 'Attendees']];
+  var msgs = { replied: 'Reply saved.', resolved: 'Marked as resolved.', reopened: 'Feedback reopened.', deleted: 'Feedback deleted.' };
+  var errs = { failed: 'Something went wrong. Please try again.' };
+%>
+<link rel="stylesheet" href="/assets/css/feedback.css" />
+<link rel="stylesheet" href="/assets/css/exhibitor-dashboard.css" />
+
+<main class="page fb">
+
+  <header class="fb-head">
+    <h1>Feedback</h1>
+    <p>Suggestions and issues sent by exhibitors and attendees. Reply, resolve or delete them.</p>
+  </header>
+  
+  <% if (done && msgs[done]) { %><div class="fb-alert fb-alert--ok"><%= msgs[done] %></div><% } %>
+  <% if (error && errs[error]) { %><div class="fb-alert fb-alert--bad"><%= errs[error] %></div><% } %>
+
+  <section class="fb-kpis" aria-label="Summary">
+    <% tabs.forEach(function (t, k) { %>
+      <div class="fb-kpi <%= k === 1 ? 'fb-kpi--warn' : (k === 2 ? 'fb-kpi--ok' : '') %>">
+        <span><%= t[1] %></span><b><%= counts[t[0]] %></b>
+      </div>
+    <% }); %>
+  </section>
+
+  <div class="fbf">
+    <nav class="apf" aria-label="Filter by status">
+      <% tabs.forEach(function (t) { %>
+        <a href="/admin/feedback?status=<%= t[0] %>&type=<%= type %>&role=<%= currentRole %>" class="apf__b<%= status === t[0] ? ' is-on' : '' %>" <%- status === t[0] ? 'aria-current="page"' : '' %>><%= t[1] %><i><%= counts[t[0]] %></i></a>
+      <% }); %>
+    </nav>
+    <nav class="apf" aria-label="Filter by type">
+      <% types.forEach(function (t) { %>
+        <a href="/admin/feedback?status=<%= status %>&type=<%= t[0] %>&role=<%= currentRole %>" class="apf__b apf__b--s<%= type === t[0] ? ' is-on' : '' %>"><%= t[1] %></a>
+      <% }); %>
+    </nav>
+    <nav class="apf" aria-label="Filter by role">
+      <% roles.forEach(function (r) { %>
+        <a href="/admin/feedback?status=<%= status %>&type=<%= type %>&role=<%= r[0] %>" class="apf__b apf__b--s<%= currentRole === r[0] ? ' is-on' : '' %>"><%= r[1] %></a>
+      <% }); %>
+    </nav>
+  </div>
+
+  <% if (!items.length) { %><div class="pc-empty">No feedback here yet.</div><% } %>
+
+  <div class="xc-grid">
+  <% items.forEach(function (f) { %>
+    <%- include('../partials/ex-card', { type: 'feedback', item: f, admin: true, token: token }) %>
+  <% }); %>
+  </div>
+
+  <!-- Delete modal -->
+  <dialog class="fb-modal" id="fbDelModal" aria-labelledby="fbDelTitle">
+    <h2 class="fb-modal__title" id="fbDelTitle">Delete feedback?</h2>
+    <p class="fb-modal__note"><b id="fbDelName"></b> will be removed. This cannot be undone.</p>
+    <form id="fbDelForm" method="POST">
+      <input type="hidden" name="_csrf" value="<%= token %>" />
+      <div class="fb-modal__actions">
+        <button class="fb-btn fb-btn--ghost" type="button" data-close>Cancel</button>
+        <button class="fb-btn fb-btn--danger" type="submit">Yes, delete</button>
+      </div>
+    </form>
+  </dialog>
+
+</main>
+
+<script>
+  (function () {
+    var xcRoot = document.documentElement;
+    document.addEventListener('click', function (e) {
+      var o = e.target.closest ? e.target.closest('[data-xc-open]') : null;
+      if (o) {
+        var xd = document.getElementById(o.getAttribute('data-xc-open'));
+        if (xd && xd.showModal) { xd.showModal(); xcRoot.classList.add('xcm-lock'); xd.scrollTop = 0; }
+        return;
+      }
+      var x = e.target.closest ? e.target.closest('[data-xc-close]') : null;
+      if (x) { var d = x.closest('dialog'); if (d) d.close(); return; }
+      if (e.target.classList && e.target.classList.contains('xcm')) e.target.close();
+    });
+    document.addEventListener('close', function (e) {
+      if (e.target.classList && e.target.classList.contains('xcm')) xcRoot.classList.remove('xcm-lock');
+    }, true);
+
+    var dlg = document.getElementById('fbDelModal');
+    function themeDialog(d) {
+      var el = document.querySelector('.page') || document.body, bg = 'rgba(0, 0, 0, 0)';
+      while (el) {
+        bg = getComputedStyle(el).backgroundColor;
+        if (bg && bg !== 'transparent' && !/rgba\(\s*0,\s*0,\s*0,\s*0\s*\)/.test(bg)) break;
+        el = el.parentElement;
+      }
+      d.style.background = el ? bg : '';
+      d.style.color = getComputedStyle(document.body).color;
+    }
+    document.querySelectorAll('[data-delete]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        document.getElementById('fbDelName').textContent = b.dataset.name;
+        document.getElementById('fbDelForm').action = '/admin/feedback/' + b.dataset.id + '/delete';
+        themeDialog(dlg); dlg.showModal();
+      });
+    });
+    dlg.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', function () { dlg.close(); }); });
+    dlg.addEventListener('click', function (e) {
+      var r = dlg.getBoundingClientRect();
+      if (e.target === dlg && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dlg.close();
+    });
+  })();
+</script>
+<%- include('../partials/footer') %>

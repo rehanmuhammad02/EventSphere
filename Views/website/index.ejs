@@ -1,0 +1,109 @@
+<%- include('../partials/website/top', { active: 'home' }) %>
+  <main id="main">
+    <%- include('../partials/website/hero') %>
+    <!-- Phone showcase (partial ki jagah seedha yahin, taake alag file ka masla na ho) -->
+<%
+  var sty = function (v) { return v ? 'style="' + String(v).replace(/"/g, '&quot;') + '"' : ''; };
+  var st = (typeof stats !== 'undefined' && stats) ? stats : {};
+  var fmt = function (n) { return n >= 1000 ? (Math.round(n / 100) / 10) + 'k+' : n + '+'; };
+  // Asli numbers jab hon; warna sample numbers
+  var chipStats = [
+    [st.attendees > 0 ? fmt(st.attendees) : '12k+', 'Attendees'],
+    [st.exhibitors > 0 ? fmt(st.exhibitors) : '300+', 'Exhibitors'],
+    [st.sessions > 0 ? fmt(st.sessions) : '45+', 'Live sessions'],
+    ['98%', 'Smooth check-in'],
+    [st.events > 0 ? fmt(st.events) : '25+', 'Expo events'],
+    ['1 tap', 'Booth booking']
+  ];
+  // STATIC section: database se kuch nahi aata. Yahan apna content likh sakte hain.
+  // 10 expo cards = Public/assets/img/expo1.jpg ... expo10.jpg (har card ki alag image)
+  var shows = [
+    { title: 'Pakistan Tech & AI Expo 2027', theme: 'AI, Cloud & Software', where: 'Expo Centre Karachi' },
+    { title: 'Healthcare & Bio Summit', theme: 'Healthcare & Biotech', where: 'Lahore Expo Centre' },
+    { title: 'Clean Energy & Solar Fair', theme: 'Clean Energy', where: 'Islamabad' },
+    { title: 'FinNext Fintech Week', theme: 'Fintech & Banking', where: 'Karachi' },
+    { title: 'Retail & E-commerce Expo', theme: 'Retail', where: 'Lahore' },
+    { title: 'Agri & Food Expo', theme: 'Agriculture & Food', where: 'Faisalabad' },
+    { title: 'Auto & Mobility Show', theme: 'Automotive & EV', where: 'Karachi' },
+    { title: 'Education & Careers Fair', theme: 'Education', where: 'Islamabad' },
+    { title: 'Construction & Real Estate Expo', theme: 'Construction', where: 'Lahore' },
+    { title: 'Fashion & Textile Week', theme: 'Fashion & Textile', where: 'Karachi' }
+  ];
+  var hues = [265, 200, 330, 28, 160, 240, 12, 190, 290, 45];
+  var slides = shows.map(function (e, i) {
+    return { kind: 'event', src: '/assets/img/expo' + (i + 1) + '.jpg', h: hues[i], title: e.title, where: e.where, date: '', theme: e.theme };
+  });
+  // QR pass wali screen (3rd number par)
+  slides.splice(2, 0, { kind: 'qr', h: 265, title: shows[0].title, date: '' });
+
+  // QR jaisa pattern (sirf design): 15x15 grid
+  var N = 15, qr = [];
+  var finder = function (x, y) { return (x < 5 && y < 5) || (x > 9 && y < 5) || (x < 5 && y > 9); };
+  var ring = function (x, y) { var fx = x < 5 ? x : x - 10, fy = y < 5 ? y : y - 10; return fx === 0 || fx === 4 || fy === 0 || fy === 4 || (fx === 2 && fy === 2); };
+  for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) {
+    var on = finder(x, y) ? ring(x, y) : ((x * 7 + y * 13 + x * y * 3) % 5 < 2);
+    if (on) qr.push([x, y]);
+  }
+  var qrSvg = function (cls) { return '<svg class="' + cls + '" viewBox="0 0 ' + N + ' ' + N + '" shape-rendering="crispEdges" aria-hidden="true">' + qr.map(function (p) { return '<rect x="' + p[0] + '" y="' + p[1] + '" width="1" height="1"/>'; }).join('') + '</svg>'; };
+  var bg = function (c) { return c.kind === 'qr' ? '' : "background:url('" + c.src + "') center/cover no-repeat,linear-gradient(160deg,hsl(" + c.h + " 80% 55%),hsl(" + ((c.h + 50) % 360) + " 70% 28%))"; };
+%>
+<section class="sc" id="features" aria-labelledby="scTitle">
+  <div class="sc__head">
+    <span class="sc__tag">Everything in one pass</span>
+    <h2 id="scTitle">One expo. One pocket pass.</h2>
+    <p>Register once, get your QR entry pass, save the sessions you care about and message exhibitors. We handle booths, schedules, payments and reminders, so you can focus on the expo.</p>
+    <a class="sc__btn" href="/auth/register">Register now</a>
+  </div>
+
+  <div class="sc__stage" data-sc>
+    <div class="sc__cards" aria-hidden="true">
+      <% slides.forEach(function (c, i) { %>
+        <span class="sc__card<%= c.kind === 'qr' ? ' sc__card--qr' : '' %>" data-sccard<% if (c.kind !== 'qr') { %> <%- sty(bg(c)) %><% } %>><% if (c.kind === 'qr') { %><%- qrSvg('sc__cqr') %><em>Your QR pass</em><% } %></span>
+      <% }); %>
+    </div>
+
+    <div class="sc__phone" role="img" aria-label="EventSphere app showing upcoming expos">
+      <div class="sc__notch"></div>
+      <div class="sc__screen">
+        <% slides.forEach(function (c, i) { %>
+          <% if (c.kind === 'qr') { %>
+          <div class="sc__slide sc__slide--qr" data-scslide data-kind="qr">
+            <div class="sc__qrtabs"><span>Today</span><b>My pass</b></div>
+            <div class="sc__qr"><%- qrSvg('') %><small>ES-2027-8K4Q</small></div>
+            <div class="sc__meta"><b><%= c.title %></b><span><i></i>Confirmed &middot; Gate A</span></div>
+            <div class="sc__rows">
+              <div><i></i><span><b>Future of Generative AI</b><small>10:00 &middot; Hall A</small></span></div>
+              <div><i></i><span><b>Robotics Workshop</b><small>12:30 &middot; Lab 2</small></span></div>
+            </div>
+          </div>
+          <% } else { %>
+          <div class="sc__slide" data-scslide data-kind="event" <%- sty(bg(c)) %>>
+            <div class="sc__info">
+              <span class="sc__badge"><%= c.theme %></span>
+              <b><%= c.title %></b>
+              <small><%= c.where %><% if (c.date) { %> &middot; <%= c.date %><% } %></small>
+              <span class="sc__get">Get my pass</span>
+            </div>
+          </div>
+          <% } %>
+        <% }); %>
+        <span class="sc__sweep" data-scsweep aria-hidden="true"></span>
+        <div class="sc__tabs"><span>Live expos</span><b>For you</b></div>
+        <div class="sc__rail" aria-hidden="true">
+          <span><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M12 21s-7.5-4.6-9.5-9.2C1.3 8.6 3 5.5 6.2 5.5c2 0 3.2 1.1 3.8 2.2.6-1.1 1.8-2.2 3.8-2.2 3.2 0 4.9 3.1 3.7 6.3C19.5 16.4 12 21 12 21z"/></svg><i>3.2k</i></span>
+          <span><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M6 3h12v18l-6-4-6 4z"/></svg><i>840</i></span>
+          <span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7h16v-7M12 3v12M7 8l5-5 5 5"/></svg><i>Share</i></span>
+        </div>
+        <div class="sc__dock" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 6v12M12 6v12M16 6v12"/></svg><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="6"/></svg><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div>
+      </div>
+      <div class="sc__chip sc__chip--a" data-chip data-stats='<%- JSON.stringify(chipStats) %>' data-offset="0"><b><%= chipStats[0][0] %></b><span><%= chipStats[0][1] %></span></div>
+      <div class="sc__chip sc__chip--b" data-chip data-stats='<%- JSON.stringify(chipStats) %>' data-offset="2"><b><%= chipStats[2][0] %></b><span><%= chipStats[2][1] %></span></div>
+      <div class="sc__chip sc__chip--c" data-chip data-stats='<%- JSON.stringify(chipStats) %>' data-offset="4"><b><%= chipStats[4][0] %></b><span><%= chipStats[4][1] %></span></div>
+    </div>
+  </div>
+</section>
+    <%- include('../partials/website/howitworks') %>
+    <%- include('../partials/website/feedback') %>
+    <%- include('../partials/website/faq') %>
+  </main>
+<%- include('../partials/website/bottom') %>

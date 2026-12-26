@@ -1,0 +1,33 @@
+<%- include('../partials/header', { title: 'Company profile · EventSphere', crumb: 'Settings' }) %>
+<%
+  var defaults = { email: user.email || '' };
+  var st = app.status || 'pending';
+%>
+<link rel="stylesheet" href="/assets/css/exhibitor-dashboard.css" />
+
+<main class="page ex cp">
+
+  <header class="ex-head">
+    <h1>Company profile</h1>
+    <p>Update your company details, logo and documents. Your approval status stays
+      <span class="ex-badge ex-badge--<%= st %>"><%= st %></span></p>
+  </header>
+
+  <% if (saved) { %><div class="ex-alert ex-alert--ok">Your company profile was updated.</div><% } %>
+  <% if (error) { %><div class="ex-alert ex-alert--bad"><%= error %></div><% } %>
+
+  <section class="ex-panel">
+    <form action="/exhibitor/company" method="POST" enctype="multipart/form-data" class="ex-form">
+      <input type="hidden" name="_csrf" value="<%= typeof csrf !== 'undefined' ? csrf : '' %>" />
+
+      <%- include('../partials/application-fields', { f: form, events: [], applied: {}, defaults: defaults }) %>
+
+      <div class="ex-field ex-field--full ex-actions">
+        <a class="ex-btn ex-btn--ghost" href="/exhibitor/settings">Back to settings</a>
+        <button type="submit" class="ex-btn">Save changes</button>
+      </div>
+    </form>
+  </section>
+
+</main>
+<%- include('../partials/footer') %>

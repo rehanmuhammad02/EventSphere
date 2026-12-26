@@ -1,0 +1,411 @@
+<%
+  var it = item || {};
+  var st0 = (typeof stats !== 'undefined' && stats) ? stats : { booths: 0, expos: 0, boothNos: [] };
+  var day = function (d) { var x = new Date(d); return d && !isNaN(x) ? x.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'; };
+  var dayU = function (d) { var x = new Date(d); return d && !isNaN(x) ? x.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '—'; };
+  var money = function (n) { return '$' + Number(n || 0).toLocaleString('en-US'); };
+  var initials = function (s) { var w = String(s || '').trim().split(/\s+/).filter(Boolean); return ((w[0] || '?').charAt(0) + (w.length > 1 ? w[1].charAt(0) : '')).toUpperCase(); };
+  var PAL = ['#d9f26a', '#f6d9fb', '#cdbdf5', '#bfeede', '#fbd3b8', '#c5d4fb'];
+  var hh = 0; String((it.companyName || it.name || it.number || it.subject || '') + (it.eventTitle || '')).split('').forEach(function (ch) { hh = (hh * 31 + ch.charCodeAt(0)) >>> 0; });
+  var heroC = (typeof hero !== 'undefined' && hero) ? hero : PAL[hh % PAL.length];
+  var isAdm = (typeof admin !== 'undefined' && admin) ? true : false;
+  var E = (typeof ev !== 'undefined' && ev) ? ev : null;
+  var isExh = (typeof adminKind !== 'undefined' && adminKind === 'exhibitor');
+  var isEv = (type === 'event');
+  var uv = (typeof userView !== 'undefined' && userView) ? true : false;
+  var mineB = (typeof mine !== 'undefined' && mine) ? true : false;
+  var isFb = (type === 'feedback');
+  var fbBase = (typeof base !== 'undefined' && base) ? base : '/admin/feedback';
+  var fbNote = (typeof replyNote !== 'undefined' && replyNote) ? replyNote : 'Write a reply. The user sees it on their Feedback page.';
+  var tok = (typeof token !== 'undefined') ? token : '';
+  var uid = 'xc' + Math.random().toString(36).slice(2, 9);
+  var IC = {
+    pin: '<path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+    web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3 7 9 6 9-6"/>',
+    tel: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+    doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+    cal: '<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    box: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    size: '<path d="M4 20 20 4M4 20v-5M4 20h5M20 4v5M20 4h-5"/>',
+    pay: '<rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10h18M7 15h3"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/>'
+  };
+  var c = { tone: 'lime', tags: [], badge: '', logo: '', title: '', desc: '', chip: '', dot: 'ok', line: '', lineStrong: '', pill: '', stats: [], about: '', aboutLabel: 'What they do', chips: [], chipsLabel: 'Products & services', info: [], infoLabel: 'Get in touch', steps: [], note: null, event: '', eventSub: '', eventLabel: 'Taking part in' };
+
+      if (type === 'feedback') {
+    var fst = it.status || 'open', fIssue = it.type === 'issue';
+    var fRep = !!(it.adminNote && String(it.adminNote).trim());
+    var fWho = it.userName || 'User';
+    c.tags = [fIssue ? 'Issue' : 'Suggestion', fst === 'resolved' ? 'Resolved' : 'Open'];
+    c.badge = fWho.charAt(0).toUpperCase();
+    c.title = it.subject || it.title || 'Feedback';
+    c.desc = it.message || it.comment || it.feedback || '';
+    c.chip = it.role ? String(it.role).charAt(0).toUpperCase() + String(it.role).slice(1) : 'Feedback';
+    c.dot = fst === 'resolved' ? 'ok' : (fIssue ? 'bad' : 'warn');
+    c.line = fWho + ' · ';
+    c.lineStrong = day(it.createdAt);
+    c.pill = fst === 'resolved' ? 'Resolved' : (fRep ? 'Replied' : 'Waiting for reply');
+    c.stats = [{ n: fRep ? 'Yes' : 'No', l: 'Replied' }, { n: new Date(it.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }), l: 'Sent' }];
+    c.aboutLabel = 'Message';
+    c.about = it.message || it.comment || it.feedback || '';
+    c.infoLabel = 'Sender';
+    c.info = [
+      { i: 'user', l: 'From', v: fWho },
+      { i: 'mail', l: 'Email', v: it.userEmail || '—' },
+      { i: 'tag', l: 'Role', v: it.role || '—' },
+      { i: 'cal', l: 'Sent', v: day(it.createdAt) }
+    ];
+    c.steps = [
+      { t: 'Received', s: 'done', n: 1 },
+      { t: 'Replied', s: (fRep || fst === 'resolved') ? 'done' : 'now', n: 2 },
+      { t: 'Resolved', s: fst === 'resolved' ? 'done' : '', n: 3 }
+    ];
+    c.note = fRep ? { tone: 'ok', text: 'Your reply: ' + it.adminNote } : { tone: 'info', text: 'No reply sent yet.' };
+    if (uv) {
+      c.line = 'Sent ';
+      c.badge = String(c.title || 'F').charAt(0).toUpperCase();
+      c.pill = fst === 'resolved' ? 'Resolved' : (fRep ? 'Replied' : 'Waiting for reply');
+      c.aboutLabel = 'Your message';
+      c.infoLabel = 'Details';
+      c.info = [
+        { i: 'tag', l: 'Type', v: fIssue ? 'Issue' : 'Suggestion' },
+        { i: 'cal', l: 'Sent', v: day(it.createdAt) },
+        { i: 'doc', l: 'Status', v: fst === 'resolved' ? 'Resolved' : 'Open' },
+        { i: 'mail', l: 'Reply', v: fRep ? 'Received' : 'Not yet' }
+      ];
+      c.note = fRep ? { tone: 'ok', text: 'Reply from the organizer: ' + it.adminNote } : { tone: 'info', text: 'No reply yet. The organizer will reply here.' };
+    }
+    c.eventLabel = 'Type';
+    c.event = fIssue ? 'Issue report' : 'Suggestion';
+    c.eventSub = 'Sent ' + day(it.createdAt);
+  } else if (type === 'session') {
+    var cap = function (w) { return w ? String(w).charAt(0).toUpperCase() + String(w).slice(1) : ''; };
+    var canc = it.status === 'cancelled';
+    var dU = new Date(it.date);
+    c.tags = [cap(it.type), canc ? 'Cancelled' : 'Scheduled'].filter(Boolean);
+    c.badge = isNaN(dU) ? '' : dU.toLocaleDateString('en-GB', { day: '2-digit', timeZone: 'UTC' });
+    c.title = it.title || 'Session';
+    c.desc = it.description || it.hall || '';
+    c.chip = (it.startTime || '') + ' – ' + (it.endTime || '');
+    c.dot = canc ? 'bad' : 'ok';
+    c.line = (it.hall || 'Hall') + ' · ';
+    c.lineStrong = it.speaker || 'Speaker TBA';
+    c.pill = canc ? 'Cancelled' : 'Scheduled';
+    c.stats = [{ n: it.startTime || '—', l: 'Starts' }, { n: it.capacity ? it.capacity : '∞', l: 'Seats' }];
+    c.aboutLabel = 'About this session';
+    c.about = it.description || '';
+    c.chipsLabel = 'Type';
+    c.chips = it.type ? [cap(it.type)] : [];
+    c.infoLabel = 'Session details';
+    c.info = [
+      { i: 'cal', l: 'Date', v: dayU(it.date) },
+      { i: 'clock', l: 'Time', v: (it.startTime || '') + ' – ' + (it.endTime || '') },
+      { i: 'tag', l: 'Type', v: cap(it.type) },
+      { i: 'pin', l: 'Hall / room', v: it.hall || '—' },
+      { i: 'user', l: 'Speaker', v: it.speaker || 'TBA' },
+      { i: 'box', l: 'Capacity', v: it.capacity ? it.capacity + ' seats' : 'Unlimited' }
+    ];
+    c.steps = [];
+    c.eventLabel = 'Where & when';
+    c.event = it.hall || 'Hall';
+    c.eventSub = dayU(it.date) + ' · ' + (it.startTime || '') + ' – ' + (it.endTime || '');
+    if (canc) heroC = '#e5e7eb';
+  } else if (type === 'event' && E) {
+    var ph = E.phase[1], bb = E.b;
+    c.tags = [it.theme ? String(it.theme).split(/[,&]/)[0].trim() : '', E.phase[0]].filter(Boolean);
+    c.badge = E.dd;
+    c.logo = it.bannerImage || '';
+    c.title = it.title || 'Event';
+    c.desc = it.location || '';
+    c.chip = bb.total ? E.taken + ' of ' + bb.total + ' booths taken' : 'No booths yet';
+    c.dot = ph === 'live' ? 'ok' : (ph === 'upcoming' ? 'info' : 'mute');
+    c.line = dayU(it.startDate) + ' – ';
+    c.lineStrong = dayU(it.endDate);
+    c.pill = E.phase[0];
+    c.stats = [{ n: bb.total ? E.taken + '/' + bb.total : '—', l: 'Booths' }, { n: E.nights, l: E.nights > 1 ? 'Days' : 'Day' }];
+    c.aboutLabel = 'About this event';
+    c.about = it.description || '';
+    c.chipsLabel = 'Theme';
+    c.chips = it.theme ? [it.theme] : [];
+    c.infoLabel = 'Event details';
+    c.info = [
+      { i: 'pin', l: 'Location', v: it.location || '—' },
+      { i: 'cal', l: 'Starts', v: dayU(it.startDate) },
+      { i: 'cal', l: 'Ends', v: dayU(it.endDate) },
+      { i: 'size', l: 'Duration', v: E.nights + (E.nights > 1 ? ' days' : ' day') },
+      { i: 'box', l: 'Total booths', v: String(bb.total || 0) },
+      { i: 'tag', l: 'Available', v: String(bb.available || 0) },
+      { i: 'pay', l: 'Reserved', v: String(bb.reserved || 0) },
+      { i: 'doc', l: 'Allocated', v: String(bb.allocated || 0) }
+    ];
+    c.steps = ['Upcoming', 'Live', 'Ended'].map(function (t, k) { return { t: t, s: k < E.stepNow ? 'done' : (k === E.stepNow ? 'now' : ''), n: k + 1 }; });
+    c.eventLabel = 'Booth progress';
+    c.event = bb.total ? E.taken + ' / ' + bb.total + ' booths taken · ' + E.pct + '%' : 'No booths created yet';
+    c.eventSub = it.location || '';
+  } else if (type === 'company') {
+    var bl = it.booths || [], el = it.expos || [], pl = it.products || it.tags || [];
+    c.tags = [it.category || '', bl.length ? (bl.length > 1 ? bl.length + ' booths' : 'Booth ' + (bl[0].no || bl[0].number || '')) : 'Approved'].filter(Boolean);
+    c.badge = it.initials || initials(it.name);
+    c.logo = it.logo || '';
+    c.title = it.name || 'Company';
+    c.desc = it.tagline || it.about || 'Approved exhibitor';
+    c.chip = pl[0] || it.city || 'Exhibitor';
+    c.dot = 'ok';
+    c.line = 'Exhibiting at ';
+    c.lineStrong = el[0] ? el[0].title + (el.length > 1 ? ' +' + (el.length - 1) : '') : 'Approved exhibitor';
+    c.pill = 'Approved exhibitor';
+    c.stats = [{ n: bl.length, l: 'Booth' + (bl.length === 1 ? '' : 's') }, { n: el.length, l: 'Expo' + (el.length === 1 ? '' : 's') }];
+    c.about = it.about || it.tagline || '';
+    c.chips = pl;
+    if (it.city) c.info.push({ i: 'pin', l: 'City', v: it.city });
+    if (it.website) c.info.push({ i: 'web', l: 'Website', v: String(it.website).replace(/^https?:\/\//i, '').replace(/\/$/, ''), href: /^https?:/i.test(it.website) ? it.website : 'https://' + it.website });
+    if (it.email) c.info.push({ i: 'mail', l: 'Email', v: it.email, href: 'mailto:' + it.email });
+    c.steps = [];
+    c.event = el.length ? el.map(function (x) { return x.title; }).join(', ') : 'Approved exhibitor';
+    c.eventSub = bl.length ? 'Booths: ' + bl.map(function (x) { return x.no || x.number; }).join(', ') : 'No booth yet';
+  } else if (type === 'booth') {
+    var paid = it.pay === 'paid', pend = it.pay === 'pending', alloc = it.status === 'allocated';
+    c.tone = alloc ? 'lime' : (paid ? 'sky' : 'amber');
+    c.tags = [it.zone ? it.zone + ' zone' : '', it.size || ''].filter(Boolean);
+    c.badge = it.number || 'B';
+    c.title = 'Booth ' + (it.number || '');
+    c.desc = it.eventTitle || 'Event';
+    c.chip = money(it.price);
+    c.dot = alloc || paid ? 'ok' : 'warn';
+    c.line = alloc ? 'Allocated to you at ' : (paid ? 'Paid · awaiting approval at ' : (pend ? 'Payment pending at ' : 'Waiting for approval at '));
+    c.lineStrong = it.eventTitle || 'Event';
+    c.pill = alloc ? 'Allocated to you' : (paid ? 'Paid' : (pend ? 'Payment pending' : 'Waiting for approval'));
+    c.stats = [{ n: money(it.price), l: 'Price' }, { n: it.zone || '—', l: 'Zone' }];
+    c.aboutLabel = 'About this booth';
+    c.about = 'Your reserved space' + (it.size ? ' (' + it.size + ')' : '') + ' at ' + (it.eventTitle || 'the event') + '.';
+    c.chips = [];
+    c.infoLabel = 'Booth details';
+    c.info = [
+      { i: 'cal', l: 'Event', v: it.eventTitle || '—' },
+      { i: 'box', l: 'Booth', v: it.number || '—' },
+      { i: 'size', l: 'Size', v: it.size || '—' },
+      { i: 'pin', l: 'Zone', v: it.zone || '—' },
+      { i: 'tag', l: 'Price', v: money(it.price) },
+      { i: 'pay', l: 'Payment', v: paid ? 'Paid' : (pend ? 'Pending' : 'Unpaid') }
+    ];
+    if (it.receiptNo) c.info.push({ i: 'doc', l: 'Receipt', v: it.receiptNo });
+    if (it.exhibitorPassCode) c.info.push({ i: 'tag', l: 'Exhibitor pass code', v: it.exhibitorPassCode });
+    var stp = alloc ? 4 : (paid ? 2 : 1);
+    c.steps = ['Booth held', 'Paid', 'Allocated'].map(function (t, i) { return { t: t, s: i + 1 < stp ? 'done' : (i + 1 === stp ? 'now' : ''), n: i + 1 }; });
+    if (mineB && !pend && !alloc) c.note = { tone: 'info', text: paid ? 'Payment received. The organizer will approve and allocate your booth. This page updates by itself.' : 'The organizer is reviewing your reservation. This page updates by itself when it is approved.' };
+    if (mineB && paid && it.needsRefund) c.note = { tone: 'warn', text: 'Your payment arrived after the hold expired. The organizer will contact you.' };
+    if (pend && it.orderId) c.note = { tone: 'warn', text: 'Your booth is on hold. Finish the payment to confirm it.', href: '/exhibitor/payments/resume/' + it.orderId, label: 'Continue to payment' };
+    c.event = it.eventTitle || 'Event';
+    c.eventSub = 'Booth ' + (it.number || '') + (it.size ? ' · ' + it.size : '');
+  } else {
+    var st = it.status || 'pending';
+    var nm = String(it.companyName || 'Company');
+    var evt = (!it.eventId || it.eventTitle === 'General profile') ? 'No specific event' : it.eventTitle;
+    c.tone = st === 'approved' ? 'lime' : (st === 'rejected' ? 'rose' : 'amber');
+    c.tags = [it.category || '', st === 'approved' ? 'Approved' : (st === 'rejected' ? 'Rejected' : 'Under review')].filter(Boolean);
+    c.badge = initials(nm);
+    c.logo = it.companyLogo || '';
+    c.title = nm;
+    c.desc = it.description || (it.category ? nm + ' · ' + it.category : 'Exhibitor application');
+    c.chip = it.products || '';
+    c.dot = st === 'approved' ? 'ok' : (st === 'rejected' ? 'bad' : 'warn');
+    c.line = (isAdm ? 'Applied ' : 'Submitted ') + day(it.createdAt) + ' · ';
+    c.lineStrong = evt;
+    c.pill = st === 'approved' ? 'Approved exhibitor' : (st === 'rejected' ? 'Not approved' : 'Under review');
+    c.stats = [{ n: st0.booths, l: 'Booth' + (st0.booths === 1 ? '' : 's') }, { n: st0.expos, l: 'Expo' + (st0.expos === 1 ? '' : 's') }];
+    if (isAdm) c.stats = [{ n: new Date(it.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }), l: 'Applied' }, { n: it.eventId ? 'Event' : 'General', l: 'Profile' }];
+    c.about = it.description || '';
+    c.chips = String(it.products || '').split(/,|;|\n/).map(function (x) { return x.trim(); }).filter(Boolean);
+    c.info = [];
+    if (it.city) c.info.push({ i: 'pin', l: 'City', v: it.city });
+    if (it.website) c.info.push({ i: 'web', l: 'Website', v: String(it.website).replace(/^https?:\/\//i, '').replace(/\/$/, ''), href: it.website });
+    if (it.contactEmail) c.info.push({ i: 'mail', l: 'Email', v: it.contactEmail, href: 'mailto:' + it.contactEmail });
+    if (it.phone) c.info.push({ i: 'tel', l: 'Phone', v: it.phone, href: 'tel:' + String(it.phone).replace(/\s+/g, '') });
+    if (it.documentUrl) c.info.push({ i: 'doc', l: 'Business document', v: 'View document', href: it.documentUrl });
+    c.info.push({ i: 'cal', l: 'Submitted', v: day(it.createdAt) });
+    var d2 = st !== 'pending', d3 = st === 'approved';
+    c.steps = [
+      { t: 'Submitted', s: 'done', n: 1 },
+      { t: 'Under review', s: d2 ? 'done' : 'now', n: 2 },
+      { t: st === 'approved' ? 'Approved' : (st === 'rejected' ? 'Rejected' : 'Decision'), s: d3 ? 'done' : (st === 'rejected' ? 'bad' : ''), n: 3 }
+    ];
+    if (st === 'rejected') c.note = { tone: 'bad', text: 'Reason: ' + (it.rejectionReason || 'Your application was not approved.'), href: '/exhibitor/apply', label: 'Update profile' };
+    else if (st === 'approved') c.note = { tone: 'ok', text: 'Your profile is approved. You can now choose a booth.', href: '/exhibitor/dashboard#floor', label: 'Choose a booth' };
+    else c.note = { tone: 'info', text: 'We will notify you here once the organizer decides.' };
+    if (isAdm) c.note = st === 'rejected' ? { tone: 'bad', text: 'Reason: ' + (it.rejectionReason || 'No reason written.') } : null;
+    c.event = evt;
+    c.eventSub = isAdm ? 'Applied ' + day(it.createdAt) : st0.boothNos && st0.boothNos.length ? 'Your booths: ' + st0.boothNos.join(', ') : 'No booth yet';
+    if (isExh) { var apd = it.updatedAt || it.createdAt; c.line = 'Approved ' + day(apd) + ' · '; c.stats = [{ n: new Date(apd).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }), l: 'Approved' }, { n: it.eventId ? 'Event' : 'General', l: 'Profile' }]; c.eventSub = 'Approved ' + day(apd); }
+  }
+  var ico = function (k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[k] || IC.box) + '</svg>'; };
+%>
+<article class="xc xc--<%= c.tone %>" style="--xc-hero:<%= heroC %>"<% if (isEv && E) { %> data-phase="<%= E.phase[1] %>" data-search="<%= E.search %>"<% } %>>
+  <div class="xc__hero">
+    <div class="xc__tags">
+      <% c.tags.forEach(function (t) { %><span><%= t %></span><% }); %>
+    </div>
+    <span class="xc__badge">
+      <% if (c.logo) { %><img src="<%= c.logo %>" alt="" loading="lazy" /><% } else { %><%= c.badge %><% } %>
+    </span>
+    <h3 class="xc__title"><%= c.title %></h3>
+    <p class="xc__desc"><%= c.desc %></p>
+  </div>
+
+  <div class="xc__meta">
+    <% if (c.chip) { %><span class="xc__chip"><%= c.chip %></span><% } %>
+    <p class="xc__line"><i class="xc__dot xc__dot--<%= c.dot %>"></i><span><%= c.line %><strong><%= c.lineStrong %></strong></span></p>
+  </div>
+
+  <div class="xc__cta">
+    <button type="button" class="xc__btn" data-xc-open="<%= uid %>" aria-haspopup="dialog">
+      <span>View details</span>
+      <span class="xc__arr"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M6.5 2a.5.5 0 0 1 0-1h7a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0V2.707L2.354 13.354a.5.5 0 0 1-.708-.708L12.293 2z"/></svg></span>
+    </button>
+  </div>
+
+  <% if (isFb && !uv) { %>
+  <div class="xc__acts">
+    <button type="button" class="xc__a" data-xc-open="<%= uid %>">Reply</button>
+    <form method="POST" action="<%= fbBase %>/<%= it._id %>/status"><input type="hidden" name="_csrf" value="<%= tok %>" /><input type="hidden" name="status" value="<%= (it.status || 'open') === 'resolved' ? 'open' : 'resolved' %>" /><button class="xc__a <%= (it.status || 'open') === 'resolved' ? '' : 'xc__a--ok' %>" type="submit"><%= (it.status || 'open') === 'resolved' ? 'Reopen' : 'Mark as resolved' %></button></form>
+    <button type="button" class="xc__a xc__a--bad" data-delete data-id="<%= it._id %>" data-name="<%= it.subject || 'this feedback' %>">Delete</button>
+  </div>
+  <% } else if (type === 'booth' && mineB) { %>
+  <div class="xc__acts">
+    <button type="button" class="xc__a" data-xc-open="<%= uid %>">Stand details</button>
+    <% if (it.pay === 'pending' && it.orderId) { %><a class="xc__a xc__a--go" href="/exhibitor/payments/resume/<%= it.orderId %>">Continue to payment</a><% } %>
+    <% if (it.pay === 'paid' && it.orderId) { %><a class="xc__a" href="/exhibitor/payments/receipt/<%= it.orderId %>">View receipt</a><% } %>
+    <% if (it.status === 'reserved' && it.pay !== 'paid') { %><button type="button" class="xc__a xc__a--bad" data-cancel data-id="<%= it._id %>" data-number="<%= it.number %>">Cancel reservation</button><% } %>
+  </div>
+  <% } else if (type === 'session') { %>
+  <div class="xc__acts">
+    <button class="xc__a" type="button" data-edit data-id="<%= it._id %>" data-title="<%= it.title %>" data-type="<%= it.type %>" data-speaker="<%= it.speaker || '' %>" data-hall="<%= it.hall %>" data-date="<%= new Date(it.date).toISOString().slice(0, 10) %>" data-start="<%= it.startTime %>" data-end="<%= it.endTime %>" data-capacity="<%= it.capacity || 0 %>" data-description="<%= it.description || '' %>">Edit</button>
+    <form method="POST" action="/admin/sessions/<%= it._id %>/cancel"><input type="hidden" name="_csrf" value="<%= tok %>" /><button class="xc__a xc__a--rej" type="submit"><%= it.status === 'cancelled' ? 'Restore' : 'Cancel session' %></button></form>
+    <button class="xc__a xc__a--bad" type="button" data-delete data-url="/admin/sessions/<%= it._id %>/delete" data-name="<%= it.title %>">Delete</button>
+  </div>
+  <% } else if (isEv && E) { %>
+  <div class="xc__acts">
+    <a class="xc__a xc__a--go" href="/admin/booths?event=<%= it._id %>">Booths</a>
+    <button class="xc__a" type="button" data-edit data-id="<%= it._id %>" data-title="<%= it.title %>" data-theme="<%= it.theme || '' %>" data-location="<%= it.location %>" data-start="<%= E.inS %>" data-end="<%= E.inE %>" data-description="<%= it.description || '' %>" data-banner="<%= it.bannerImage || '' %>">Edit</button>
+    <button class="xc__a xc__a--bad" type="button" data-delete data-url="/admin/events/<%= it._id %>/delete" data-name="<%= it.title %>" data-booths="<%= E.b.total %>">Delete</button>
+  </div>
+  <% } else if (isAdm && isExh) { %>
+  <div class="xc__acts">
+    <a class="xc__a" href="/admin/applications/<%= it._id %>/edit#edit">Edit</a>
+    <button type="button" class="xc__a xc__a--bad" data-revoke-url="/admin/exhibitors/<%= it._id %>/revoke" data-revoke-name="<%= it.companyName %>">Revoke</button>
+  </div>
+  <% } else if (isAdm) { %>
+  <div class="xc__acts">
+    <% if (it.status !== 'approved') { %>
+      <form method="POST" action="/admin/applications/<%= it._id %>/approve"><input type="hidden" name="_csrf" value="<%= tok %>" /><button type="submit" class="xc__a xc__a--ok">Approve</button></form>
+    <% } %>
+    <a class="xc__a" href="/admin/applications/<%= it._id %>/edit#edit">Edit</a>
+    <button type="button" class="xc__a xc__a--bad" data-del-url="/admin/applications/<%= it._id %>/delete" data-del-name="<%= it.companyName %>">Delete</button>
+    <% if (it.status !== 'rejected') { %>
+      <button type="button" class="xc__a xc__a--rej" data-rej-toggle>Reject</button>
+    <% } %>
+  </div>
+  <% if (!isExh && it.status !== 'rejected') { %>
+  <form method="POST" action="/admin/applications/<%= it._id %>/reject" class="xc__rej">
+    <input type="hidden" name="_csrf" value="<%= tok %>" />
+    <input type="text" name="reason" placeholder="Reason for rejection" aria-label="Reason for rejection" required />
+    <button type="submit" class="xc__a xc__a--solid">Confirm</button>
+  </form>
+  <% } %>
+  <% } %>
+
+  <dialog class="xcm" id="<%= uid %>" aria-label="<%= c.title %> details">
+    <aside class="xcm__side">
+      <span class="xcm__badge">
+        <% if (c.logo) { %><img src="<%= c.logo %>" alt="" /><% } else { %><%= c.badge %><% } %>
+      </span>
+      <h2 class="xcm__name"><%= c.title %></h2>
+      <div class="xcm__tags">
+        <% c.tags.slice(0, 2).forEach(function (t) { %><span><%= t %></span><% }); %>
+        <% if (type !== 'booth' && it.city) { %><span><%= it.city %></span><% } %>
+      </div>
+      <span class="xcm__pill"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><%= c.pill %></span>
+      <div class="xcm__stats">
+        <% c.stats.forEach(function (s) { %><div><b><%= s.n %></b><span><%= s.l %></span></div><% }); %>
+      </div>
+    </aside>
+
+    <div class="xcm__main">
+      <button type="button" class="xcm__x" data-xc-close aria-label="Close">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+
+      <% if (c.about) { %>
+        <section class="xcm__sec"><h4><%= c.aboutLabel %></h4><p class="xcm__about"><%= c.about %></p></section>
+      <% } %>
+
+      <% if (c.chips.length) { %>
+        <section class="xcm__sec"><h4><%= c.chipsLabel %></h4>
+          <div class="xcm__chips"><% c.chips.forEach(function (t) { %><span><%= t %></span><% }); %></div>
+        </section>
+      <% } %>
+
+      <% if (c.info.length) { %>
+        <section class="xcm__sec"><h4><%= c.infoLabel %></h4>
+          <div class="xcm__info">
+            <% c.info.forEach(function (f) { %>
+              <div class="xcm__card<%= String(f.v).length > 18 ? " is-wide" : "" %>">
+                <span class="xcm__ico"><%- ico(f.i) %></span>
+                <div><small><%= f.l %></small><% if (f.href) { %><a href="<%= f.href %>" title="<%= f.v %>" target="_blank" rel="noopener noreferrer"><%= f.v %></a><% } else { %><b title="<%= f.v %>"><%= f.v %></b><% } %></div>
+              </div>
+            <% }); %>
+          </div>
+        </section>
+      <% } %>
+
+      <% if (c.steps.length || c.note) { %><section class="xcm__sec"><h4>Progress</h4>
+        <ol class="xc__steps">
+          <% c.steps.forEach(function (s) { %>
+            <li class="<%= s.s ? 'is-' + s.s : '' %>"><span><%= s.s === 'done' ? '✓' : (s.s === 'bad' ? '✕' : s.n) %></span><em><%= s.t %></em></li>
+          <% }); %>
+        </ol>
+        <% if (c.note) { %>
+          <div class="xc__note xc__note--<%= c.note.tone %>">
+            <p><%= c.note.text %></p>
+            <% if (c.note.href) { %><a class="xc__go" href="<%= c.note.href %>"><%= c.note.label %></a><% } %>
+          </div>
+        <% } %>
+      </section>
+      <% } %>
+
+      <% if (type === 'booth' && mineB) { %>
+      <section class="xcm__sec"><h4>Stand details</h4>
+        <form method="POST" action="/exhibitor/booths/<%= it._id %>/details" class="xcm__reply">
+          <input type="hidden" name="_csrf" value="<%= tok %>" />
+          <label class="xcm__lbl">Products / services you will showcase
+            <textarea name="showcasedProducts" rows="3" maxlength="500"><%= it.showcasedProducts || '' %></textarea>
+          </label>
+          <label class="xcm__lbl">Staff information
+            <textarea name="staffInfo" rows="3" maxlength="500" placeholder="Names and phone numbers of your staff at the booth"><%= it.staffInfo || '' %></textarea>
+          </label>
+          <div class="xcm__replyact"><button class="xc__a xc__a--solid" type="submit">Save details</button></div>
+        </form>
+      </section>
+      <% } %>
+
+      <% if (isFb && !uv) { %>
+      <section class="xcm__sec"><h4>Reply to the user</h4>
+        <form method="POST" action="<%= fbBase %>/<%= it._id %>/reply" class="xcm__reply">
+          <input type="hidden" name="_csrf" value="<%= tok %>" />
+          <textarea name="adminNote" rows="4" maxlength="1000" placeholder="<%= fbNote %>"><%= it.adminNote || '' %></textarea>
+          <div class="xcm__replyact">
+            <button class="xc__a" type="submit">Save reply</button>
+            <% if ((it.status || 'open') !== 'resolved') { %><button class="xc__a xc__a--ok" type="submit" name="mode" value="resolve">Save and resolve</button><% } %>
+          </div>
+        </form>
+      </section>
+      <% } %>
+
+      <section class="xcm__sec"><h4><%= c.eventLabel %></h4>
+        <div class="xcm__event"><strong><%= c.event %></strong><span><%= c.eventSub %></span></div>
+      </section>
+    </div>
+  </dialog>
+</article>

@@ -1,0 +1,155 @@
+<%
+  var L = (typeof fpBooths !== 'undefined' && fpBooths) ? fpBooths : [];
+  var mode = (typeof fpMode !== 'undefined' && fpMode) ? fpMode : 'public';
+  var canPick = (typeof fpCanPick !== 'undefined') ? !!fpCanPick : false;
+  var payBase = (typeof fpPayBase !== 'undefined') ? fpPayBase : '';
+  var csrfTok = (typeof fpCsrf !== 'undefined') ? fpCsrf : '';
+  var loginUrl = (typeof fpLoginUrl !== 'undefined' && fpLoginUrl) ? fpLoginUrl : '/auth/login';
+  var regUrl = (typeof fpRegisterUrl !== 'undefined' && fpRegisterUrl) ? fpRegisterUrl : '/auth/register?role=exhibitor';
+  var blockMsg = (typeof fpBlock !== 'undefined' && fpBlock) ? fpBlock : '';
+  var fpMoney = function (n) { return '$' + Number(n || 0).toLocaleString('en-US'); };
+  var fpNat = function (a, b) { return String(a).localeCompare(String(b), undefined, { numeric: true }); };
+  var stOf = function (b) { var s = String(b.status || '').toLowerCase(); return s === 'available' ? 'available' : (s === 'reserved' ? 'reserved' : 'booked'); };
+  var zk = function (z) { return String(z || 'Standard').replace(/[^A-Za-z]/g, '') || 'Standard'; };
+  var areaOf = function (s) { var m = String(s || '').match(/(\d+(?:\.\d+)?)\D+(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) * parseFloat(m[2]) : 0; };
+  var items = L.map(function (b, i) {
+    return { i: i, id: String(b.id || ''), number: String(b.number || ''), size: b.size || '', price: Number(b.price || 0), zone: b.zone || 'Standard', status: stOf(b), row: b.row || 'Hall', company: b.company || '', mine: !!b.mine, pay: b.pay || '', resume: b.resume || '' };
+  });
+  var areas = items.map(function (x) { return areaOf(x.size); }).filter(Boolean).sort(function (a, b) { return a - b; });
+  var med = areas.length ? areas[Math.floor(areas.length / 2)] : 0;
+  var groups = {};
+  items.forEach(function (x) { (groups[x.row] = groups[x.row] || []).push(x); });
+  var gkeys = Object.keys(groups).sort(fpNat);
+  var cnt = { available: 0, reserved: 0, booked: 0, mine: 0 };
+  items.forEach(function (x) { cnt[x.status]++; if (x.mine) cnt.mine++; });
+  var zones = [];
+  items.forEach(function (x) { if (zones.indexOf(x.zone) < 0) zones.push(x.zone); });
+  var dataJson = JSON.stringify(items.map(function (x) { return { id: x.id, number: x.number, size: x.size, price: x.price, zone: x.zone, status: x.status, row: x.row, company: x.company, mine: x.mine, pay: x.pay, resume: x.resume }; })).replace(/</g, '\\u003c');
+%>
+<link rel="stylesheet" href="/assets/css/floorplan.css?v=5" />
+<section class="fp" data-fp data-mode="<%= mode %>" data-view="3d" data-can-pick="<%= canPick ? '1' : '0' %>" data-pay-base="<%= payBase %>" data-money="$">
+  <header class="fp__top">
+    <div class="fp__title">
+      <span class="fp__eyebrow">Interactive floor plan</span>
+      <h2><%= (typeof fpEvent !== 'undefined' && fpEvent) ? fpEvent : 'Booth map' %></h2>
+    </div>
+    <ul class="fp__stats" aria-label="Booth summary">
+      <li class="fp__stat fp__stat--available"><b><%= cnt.available %></b><span>Available</span></li>
+      <li class="fp__stat fp__stat--reserved"><b><%= cnt.reserved %></b><span>Reserved</span></li>
+      <li class="fp__stat fp__stat--booked"><b><%= cnt.booked %></b><span>Booked</span></li>
+      <% if (mode === 'exhibitor') { %><li class="fp__stat fp__stat--mine"><b><%= cnt.mine %></b><span>Yours</span></li><% } %>
+    </ul>
+  </header>
+
+  <% if (items.length) { %>
+  <div class="fp__bar">
+    <div class="fp__chips" role="group" aria-label="Filter booths">
+      <button type="button" class="fp__chip is-on" data-filter="all">All</button>
+      <button type="button" class="fp__chip" data-filter="available">Available</button>
+      <button type="button" class="fp__chip" data-filter="reserved">Reserved</button>
+      <button type="button" class="fp__chip" data-filter="booked">Booked</button>
+      <% if (mode === 'exhibitor') { %><button type="button" class="fp__chip" data-filter="mine">Yours</button><% } %>
+    </div>
+    <ul class="fp__zones" aria-label="Zones">
+      <% zones.forEach(function (z) { %><li class="z-<%= zk(z) %>"><i></i><%= z %></li><% }); %>
+    </ul>
+    <div class="fp__ctrl" role="group" aria-label="View controls">
+      <button type="button" class="fp__btn is-on" data-view="3d">3D</button>
+      <button type="button" class="fp__btn" data-view="2d">2D</button>
+      <span class="fp__sep"></span>
+      <button type="button" class="fp__btn fp__btn--ic" data-rot="-30" aria-label="Rotate left"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8"/><path d="M3 3v5h5"/></svg></button>
+      <button type="button" class="fp__btn fp__btn--ic" data-rot="30" aria-label="Rotate right"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-9-9 9 9 0 016.4 2.6L21 8"/><path d="M21 3v5h-5"/></svg></button>
+      <button type="button" class="fp__btn fp__btn--ic" data-zoom="-0.15" aria-label="Zoom out"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+      <button type="button" class="fp__btn fp__btn--ic" data-zoom="0.15" aria-label="Zoom in"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button type="button" class="fp__btn" data-reset>Reset</button>
+    </div>
+  </div>
+
+  <div class="fp__body">
+    <div class="fp__stage" data-stage>
+      <div class="fp__cam">
+        <div class="fp__plane" data-plane>
+          <div class="fp__floor" data-floor>
+            <span class="fp__ground" aria-hidden="true"></span>
+            <% gkeys.forEach(function (k) {
+                 var list = groups[k].slice().sort(function (a, b) { return fpNat(a.number, b.number); });
+                 var cols = Math.min(10, Math.max(1, list.length)); %>
+            <div class="fp-isl" style="--cols:<%= cols %>;--colsm:<%= Math.min(cols, 4) %>">
+              <span class="fp-isl__l"><%= k %></span>
+              <div class="fp-isl__g">
+                <% list.forEach(function (x) {
+                     var wide = med && areaOf(x.size) >= med * 1.6 && cols >= 3;
+                     var meta = x.status === 'available' ? fpMoney(x.price) : (x.mine ? (x.pay === 'paid' ? 'Yours' : 'Unpaid') : (x.company || (x.status === 'reserved' ? 'Reserved' : 'Booked')));
+                     var lbl = 'Booth ' + x.number + ', ' + (x.mine ? (x.pay === 'paid' ? 'yours' : 'yours, unpaid') : x.status) + ', ' + x.zone + (x.status === 'available' ? ', ' + fpMoney(x.price) : ''); %>
+                <div class="fp-b is-<%= x.status %> z-<%= zk(x.zone) %><%= x.mine ? (x.pay === 'paid' ? ' is-mine' : ' is-mine is-unpaid') : '' %><%= wide ? ' is-wide' : '' %>" role="button" tabindex="0" data-i="<%= x.i %>"<% if (mode === 'admin') { %> data-booth="<%= x.id %>"<% } %> aria-label="<%= lbl %>" title="<%= lbl %>">
+                  <span class="fp-b__t">
+                    <b class="fp-b__n"><%= x.number %></b>
+                    <small class="fp-b__m"><%= meta %></small>
+                    <% if ((mode === 'admin' || mode === 'overview') && x.status !== 'available') { %><em class="fp-b__p fp-b__p--<%= x.pay === 'paid' ? 'paid' : 'unpaid' %>"><%= x.pay === 'paid' ? 'Paid' : 'Unpaid' %></em><% } %>
+                  </span>
+                </div>
+                <% }); %>
+              </div>
+            </div>
+            <% }); %>
+            <div class="fp-door" aria-hidden="true"><i></i><i></i><i></i><span>Entrance</span><i></i><i></i><i></i></div>
+          </div>
+        </div>
+      </div>
+      <p class="fp__hint" data-hint>Drag to rotate &middot; use the controls to zoom</p>
+    </div>
+
+    <% if (mode !== 'admin') { %>
+    <aside class="fp__panel" data-panel aria-live="polite">
+      <div class="fp__empty" data-empty>
+        <span class="fp__ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9M3 9h18M3 9v1a3 3 0 006 0 3 3 0 006 0 3 3 0 006 0V9M5 13v8h14v-8M10 21v-5h4v5"/></svg></span>
+        <b>Select a booth</b>
+        <p>Click any booth on the plan to see its size, zone and price<%= mode === 'exhibitor' ? ', then pay securely with Safepay to reserve it' : '' %>.</p>
+      </div>
+      <div class="fp__det" data-det hidden>
+        <div class="fp__dtop">
+          <div class="fp__dno"><span>Booth</span><b data-f="number"></b></div>
+          <span class="fp__st" data-f="status"></span>
+        </div>
+        <dl class="fp__facts">
+          <div><dt>Zone</dt><dd data-f="zone"></dd></div>
+          <div><dt>Size</dt><dd data-f="size"></dd></div>
+          <div><dt>Hall / row</dt><dd data-f="row"></dd></div>
+          <div><dt>Price</dt><dd data-f="priceTxt"></dd></div>
+        </dl>
+        <p class="fp__who" data-f="who" hidden></p>
+
+        <div class="fp__act" data-act="pay" hidden>
+          <form method="POST" data-pay-form>
+            <input type="hidden" name="_csrf" value="<%= csrfTok %>" />
+            <button class="fp__pay" type="submit">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>
+              Pay <span data-f="price"></span> with Safepay
+            </button>
+          </form>
+          <p class="fp__sec">Secure Safepay checkout. The booth is held for 20 minutes while you pay and is reserved as soon as the payment succeeds.</p>
+        </div>
+
+        <div class="fp__act" data-act="login" hidden>
+          <p class="fp__note">Log in with an approved exhibitor account to reserve this booth and pay with Safepay.</p>
+          <a class="fp__cta" href="<%= loginUrl %>">Log in to reserve</a>
+          <a class="fp__cta fp__cta--ghost" href="<%= regUrl %>">Register as exhibitor</a>
+        </div>
+
+        <div class="fp__act" data-act="blocked" hidden><p class="fp__note"><%= blockMsg || 'You cannot reserve a booth in this event right now.' %></p></div>
+        <div class="fp__act" data-act="resume" hidden>
+          <p class="fp__note">This booth is on hold for you. Finish the payment to confirm it.</p>
+          <a class="fp__cta" data-resume href="#">Continue to payment</a>
+        </div>
+        <div class="fp__act" data-act="mine" hidden><p class="fp__note fp__note--ok">This is your booth.</p></div>
+        <div class="fp__act" data-act="taken" hidden><p class="fp__note">This booth is not available. Pick a green or coloured booth that is still open.</p></div>
+      </div>
+    </aside>
+    <% } %>
+  </div>
+  <script type="application/json" data-fp-data><%- dataJson %></script>
+  <% } else { %>
+  <div class="fp__none"><b>No booths yet</b><p>The organizer has not added booths to this event.</p></div>
+  <% } %>
+</section>
+<script src="/assets/js/floorplan.js?v=5" defer></script>

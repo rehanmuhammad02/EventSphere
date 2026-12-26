@@ -1,0 +1,89 @@
+<%
+  /* Exhibitor form aur Admin edit page dono yahi fields use karte hain.
+     f = values, events = array (khali ho to event select nahi dikhta), applied = object, defaults = { email } */
+  var f = f || {};
+  var events = events || [];
+  var applied = applied || {};
+  var defaults = defaults || {};
+  var evTitle = function (e) { return e.title || e.name || e.eventName || 'Untitled'; };
+  var categories = ['Technology', 'Manufacturing', 'Food and Beverage', 'Healthcare', 'Fashion and Textile', 'Education', 'Other'];
+%>
+
+<h3 class="ex-sec">Company details</h3>
+
+<label class="ex-field">
+  <span>Company name *</span>
+  <input type="text" name="companyName" value="<%= f.companyName || '' %>" required />
+</label>
+
+<label class="ex-field">
+  <span>Category *</span>
+  <select name="category" required>
+    <option value="">Select category</option>
+    <% categories.forEach(function (c) { %>
+      <option value="<%= c %>" <%= f.category === c ? 'selected' : '' %>><%= c %></option>
+    <% }); %>
+  </select>
+</label>
+
+<label class="ex-field ex-field--full">
+  <span>Products / services *</span>
+  <input type="text" name="products" value="<%= f.products || '' %>" placeholder="e.g. Laptops, software, repairs" required />
+</label>
+
+<label class="ex-field ex-field--full">
+  <span>About the company *</span>
+  <textarea name="description" rows="4" required><%= f.description || '' %></textarea>
+</label>
+
+<label class="ex-field ex-field--full">
+  <span>Website</span>
+  <input type="text" name="website" value="<%= f.website || '' %>" placeholder="www.example.com" />
+</label>
+
+<h3 class="ex-sec">Contact details</h3>
+
+<label class="ex-field">
+  <span>Contact email *</span>
+  <input type="email" name="contactEmail" value="<%= f.contactEmail || defaults.email || '' %>" required />
+</label>
+
+<label class="ex-field">
+  <span>Phone *</span>
+  <input type="tel" name="phone" value="<%= f.phone || '' %>" required />
+</label>
+
+<label class="ex-field">
+  <span>City *</span>
+  <input type="text" name="city" value="<%= f.city || '' %>" required />
+</label>
+
+<% if (events.length) { %>
+  <label class="ex-field">
+    <span>Expo event (optional)</span>
+    <select name="eventId">
+      <option value="">No specific event</option>
+      <% events.forEach(function (e) {
+           var s = applied[String(e._id)];
+           var blocked = s === 'pending' || s === 'approved'; %>
+        <option value="<%= e._id %>" <%= blocked ? 'disabled' : '' %> <%= String(f.eventId) === String(e._id) ? 'selected' : '' %>>
+          <%= evTitle(e) %><%= s ? ' (' + s + ')' : '' %>
+        </option>
+      <% }); %>
+    </select>
+  </label>
+<% } %>
+
+<h3 class="ex-sec">Logo and document</h3>
+
+<label class="ex-field">
+  <span>Company logo (png, jpg, webp, max 5 MB)</span>
+  <input type="file" name="companyLogo" accept=".png,.jpg,.jpeg,.webp" />
+  <% if (f.companyLogo) { %><small class="ex-hint">A logo is already uploaded. Choose a file only to replace it.</small><% } %>
+</label>
+
+<label class="ex-field">
+  <span>Business document (pdf, doc, docx, max 5 MB)</span>
+  <input type="file" name="document" accept=".pdf,.doc,.docx" />
+  <% if (f.documentUrl) { %><small class="ex-hint">A document is already uploaded. Choose a file only to replace it.</small><% } %>
+</label>

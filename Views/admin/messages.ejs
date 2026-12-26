@@ -1,0 +1,82 @@
+<%- include('../partials/header', { title: 'Messages · EventSphere', crumb: 'Messages' }) %>
+<link rel="stylesheet" href="/assets/css/messages.css" />
+<%
+  // JSON ko script tag mein safe rakhne ke liye "<" ko escape karte hain
+  var json = JSON.stringify(data).replace(/</g, '\\u003c');
+%>
+
+    <main class="page ms-page">
+
+      <header class="ms-hero">
+        <span class="ms-blob ms-blob--a" aria-hidden="true"></span>
+        <span class="ms-blob ms-blob--b" aria-hidden="true"></span>
+        <div class="ms-hero__txt">
+          <h1>Messages</h1>
+          <p>Chat with organizers, exhibitors and attendees.</p>
+        </div>
+      </header>
+
+      <section class="ms" id="ms" aria-label="Messages">
+
+        <!-- Left: conversations + search -->
+        <aside class="ms-side" id="msSide">
+          <div class="ms-side__top">
+            <label class="ms-search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="msSearch" type="search" placeholder="Search people to message..." autocomplete="off" aria-label="Search people" />
+            </label>
+            <div class="ms-roles" id="msRoles" role="group" aria-label="Filter people by role" hidden>
+              <button type="button" class="is-active" data-role="">All</button>
+              <button type="button" data-role="admin">Admin</button>
+              <button type="button" data-role="exhibitor">Exhibitors</button>
+              <button type="button" data-role="attendee">Attendees</button>
+            </div>
+          </div>
+
+          <div class="ms-people" id="msPeople" hidden></div>
+          <ul class="ms-convs" id="msConvs"></ul>
+          <p class="ms-none" id="msNone" hidden>No conversations yet.<br />Search for a person above to start one.</p>
+        </aside>
+
+        <!-- Right: thread -->
+        <section class="ms-thread" id="msThread">
+          <div class="ms-blank" id="msBlank">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 13.5h5"/></svg>
+            <h2>Your messages</h2>
+            <p>Pick a conversation, or search for someone to start a new one.</p>
+          </div>
+
+          <div class="ms-chat" id="msChat" hidden>
+            <header class="ms-head">
+              <button type="button" class="ms-back" id="msBack" aria-label="Back to conversations">&larr;</button>
+              <span class="ms-avatar" id="msHeadAvatar"></span>
+              <div class="ms-head__who">
+                <strong id="msHeadName"></strong>
+                <span id="msHeadRole"></span>
+              </div>
+            </header>
+
+            <div class="ms-scroll" id="msScroll" tabindex="0" aria-live="polite">
+              <div class="ms-msgs" id="msMsgs"></div>
+              <p class="ms-empty" id="msEmpty" hidden>No messages yet. Say hello.</p>
+            </div>
+
+            <form class="ms-composer" id="msForm" autocomplete="off">
+              <textarea id="msText" rows="1" maxlength="2000" placeholder="Write a message... (Enter to send, Shift+Enter for a new line)" aria-label="Message"></textarea>
+              <button class="ms-sendbtn" type="submit" id="msSend">Send</button>
+            </form>
+            <p class="ms-error" id="msError" role="alert" hidden></p>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script type="application/json" id="msData"><%- json %></script>
+<script src="/assets/js/messages.js" defer></script>
+
+<div class="toasts" aria-live="polite"></div>
+<script src="/assets/js/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<%
+  var _u = (typeof user !== 'undefined' && user) ? user : null;
+  var _home = _u ? ({ admin: '/admin/dashboard', exhibitor: '/exhibitor/dashboard', attendee: '/attendee/dashboard' }[_u.role] || '/') : null;
+  var _a = (typeof active !== 'undefined') ? active : '';
+  var _nav = [['home','/','Home'],['services','/services','Services'],['work','/work','Expos'],['@dd','','Explore'],['about','/about','About'],['contact','/contact','Contact']];
+  var _dd = [
+    ['exhibitors','/exhibitors','Exhibitors','Companies, products and booths','<rect x="4" y="7" width="16" height="13" rx="3"/><path d="M9 7V5a3 3 0 016 0v2M4 13h16"/>'],
+    ['pricing','/pricing','Booth pricing','Zones, prices and availability','<circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.4-.8-1.4-1.2-2.5-1.2-1.4 0-2.5.7-2.5 1.8 0 2.6 5 1.2 5 3.8 0 1.1-1.1 1.9-2.5 1.9-1.2 0-2.2-.5-2.6-1.4M12 6.5V8m0 8v1.5"/>'],
+    ['guide','/guide','User guide','Step-by-step help for every role','<path d="M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3V4zM8 8h7M8 12h7"/>']
+  ];
+  var _ddOn = _dd.some(function (d) { return d[0] === _a; });
+%>
+<header class="sh" data-header>
+  <div class="sh__bar">
+    <a class="sh__logo" href="/" aria-label="EventSphere home">
+      <img src="/assets/img/eventsphere-mark.svg" alt="" width="36" height="36" /><b>Event<span>Sphere</span></b>
+    </a>
+
+    <nav class="sh__nav" id="shNav" aria-label="Main">
+      <% _nav.forEach(function(n){ if (n[0] === '@dd') { %>
+      <div class="sh__dd" data-dd>
+        <button class="sh__ddb<%= _ddOn ? ' is-active' : '' %>" type="button" aria-haspopup="true" aria-expanded="false" data-ddbtn><%= n[2] %><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="sh__ddm">
+          <% _dd.forEach(function(d){ %><a href="<%= d[1] %>"<%- _a === d[0] ? ' class="is-active" aria-current="page"' : '' %>><i aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><%- d[4] %></svg></i><span><b><%= d[2] %></b><small><%= d[3] %></small></span></a>
+          <% }) %>
+        </div>
+      </div>
+      <% } else { %><a href="<%= n[1] %>"<%- _a === n[0] ? ' class="is-active" aria-current="page"' : '' %>><%= n[2] %></a>
+      <% } }) %>
+      <div class="sh__navcta">
+        <% if (_u) { %><a class="sh-btn sh-btn--ghost" href="/auth/logout">Logout</a><a class="sh-btn sh-btn--solid" href="<%= _home %>">Dashboard</a>
+        <% } else { %><a class="sh-btn sh-btn--ghost" href="/auth/login">Log in</a><a class="sh-btn sh-btn--solid" href="/auth/register">Register</a><% } %>
+      </div>
+    </nav>
+
+    <div class="sh__cta">
+      <% if (_u) { %>
+        <a class="sh-btn sh-btn--ghost" href="/auth/logout">Logout</a>
+        <a class="sh-btn sh-btn--solid" href="<%= _home %>">Dashboard</a>
+      <% } else { %>
+        <a class="sh-btn sh-btn--ghost" href="/auth/login">Log in</a>
+        <a class="sh-btn sh-btn--solid" href="/auth/register">Register</a>
+      <% } %>
+    </div>
+
+    <button class="sh__burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="shNav" data-burger><span></span><span></span><span></span></button>
+  </div>
+</header>

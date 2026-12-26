@@ -1,0 +1,241 @@
+<%- include('../partials/website/top', { active: 'services' }) %>
+<%
+  var sty = function (v) { return v ? 'style="' + String(v).replace(/"/g, '&quot;') + '"' : ''; };
+  var pic = function (src, h) { return "background:url('" + src + "') center/cover no-repeat,linear-gradient(160deg,hsl(" + h + " 75% 52%),hsl(" + ((h + 50) % 360) + " 70% 28%))"; };
+  var ico = function (d, w) { return '<svg class="sv-i" viewBox="0 0 24 24" width="' + (w || 20) + '" height="' + (w || 20) + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
+  var UP = ico('<path d="M7 17L17 7"/><path d="M8.5 7H17v8.5"/>', 18);
+  var CHECK = ico('<path d="M5 12.5l4.2 4.2L19 7"/>', 14);
+  var roles = [
+    { key: 'org', ac: '#38bdf8', chip: 'Organizer portal', cta: 'Talk to us', href: '/contact', title: 'For Organizers', icon: '<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/>',
+      desc: 'Plan, allocate and track every expo from one control room.',
+      items: ['Event creation and scheduling', 'Interactive floor plan booth allocation', 'Exhibitor approvals in one click', 'Live analytics and CSV reports'] },
+    { key: 'exh', ac: '#a78bfa', chip: 'Exhibitor portal', cta: 'Start as exhibitor', href: '/auth/register?role=exhibitor', title: 'For Exhibitors', icon: '<path d="M3 9l1.5-5h15L21 9M3 9h18M3 9v1a3 3 0 006 0 3 3 0 006 0 3 3 0 006 0V9M5 13v8h14v-8"/>',
+      desc: 'Book your stand, show your company and meet the right visitors.',
+      items: ['Online booth reservation and payment', 'Digital company profile showcase', 'Staff management for your booth', 'Direct leads from attendees'] },
+    { key: 'att', ac: '#f0abfc', chip: 'Attendee portal', cta: 'Start as attendee', href: '/auth/register?role=attendee', title: 'For Attendees', icon: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM19 19h1"/>',
+      desc: 'Walk in with one pass and make the most of every hour.',
+      items: ['Instant QR entry pass', 'Smart exhibitor search', 'Session bookmarking', 'Reminder notifications'] }
+  ];
+  var benefits = [
+    ['organizer', 'Allocate booths on a live floor plan', 'Organizers place booths on an interactive floor plan, set their status and let exhibitors reserve in real time, so two companies never get the same stand.'],
+    ['organizer', 'Approve exhibitors in one click', 'Review company applications, approve or reject, and every exhibitor is notified instantly. Approved companies move straight on to choosing and paying for a booth.'],
+    ['organizer', 'Plan sessions without clashes', 'Schedule talks, workshops and keynotes with speakers, halls and capacity. Attendees bookmark what they like and get reminders before it starts.'],
+    ['attendee', 'Check visitors in with a QR scan', 'Every attendee gets a unique QR pass. Staff scan it at the gate, the entry is logged once and duplicate or fake passes are rejected on the spot.'],
+    ['exhibitor', 'Turn booth visits into leads', 'Exhibitors see who viewed their company and who registered interest, then follow up directly from the dashboard instead of collecting business cards.'],
+    ['organizer', 'Know what is working', 'Session popularity, booth traffic and downloadable CSV reports give you real numbers to plan the next edition.']
+  ];
+%>
+<main id="main">
+
+  <!-- 1. Hero -->
+  <section class="svh">
+    <div class="svh__panel">
+      <div class="svh__copy">
+        <h1>End-to-end expo &amp; trade show <em>management solutions</em></h1>
+        <p>One platform for organizers, exhibitors and attendees.</p>
+        <a class="svh__go" href="/auth/register"><i aria-hidden="true"><%- UP %></i><span>Get started</span></a>
+        <p class="svh__small">Already have an account? <a href="/auth/login">Log in</a></p>
+      </div>
+
+      <div class="svh__main" <%- sty(pic('/assets/img/expo22.jpg', 265)) %> role="img" aria-label="Visitors walking an expo floor">
+        <span class="svh__glass svh__glass--a"><i aria-hidden="true"><%- CHECK %></i><span><b>Booth confirmed</b><small>Reserved on the floor plan</small></span></span>
+        <span class="svh__glass svh__glass--b"><i aria-hidden="true"><%- CHECK %></i><span><b>Entry pass issued</b><small>QR ready to scan</small></span></span>
+      </div>
+
+      <div class="svh__side">
+        <div class="svh__photo" <%- sty(pic('/assets/img/expo23.jpg', 200)) %> role="img" aria-label="Exhibitor booth"><span class="svh__tag">Control in one platform</span></div>
+        <div class="svh__cta">
+          <a class="svh__circle" href="/work" aria-label="Browse expos"><%- UP %></a>
+          <div><b>Instant pass check-in</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Role-based service blocks -->
+  <section class="sv" aria-labelledby="svTitle" <%- sty("background-image:linear-gradient(180deg,rgba(7,12,36,.9),rgba(7,12,36,.82)),url('/assets/img/expo24.jpg');background-size:cover;background-position:center") %>>
+    <span class="sv__glow sv__glow--a" aria-hidden="true"></span><span class="sv__glow sv__glow--b" aria-hidden="true"></span>
+    <div class="sv__in">
+      <div class="sv__head">
+        <span class="sv__tag">Services</span>
+        <h2 id="svTitle">Everything each role needs, <em>nothing it does not</em></h2>
+      </div>
+
+      <div class="rt" data-rt>
+        <div class="rt__tabs" role="tablist" aria-label="Choose your role">
+          <% roles.forEach(function (r, ri) { %><button type="button" class="rt__tab<%= ri === 0 ? ' is-on' : '' %>" role="tab" aria-selected="<%= ri === 0 ? 'true' : 'false' %>" data-rttab><%- ico(r.icon, 20) %><span><%= r.title.replace('For ', '') %></span></button><% }); %>
+        </div>
+        <% roles.forEach(function (r, ri) { %>
+        <article class="rt__pane rt__pane--<%= r.key %>" role="tabpanel" data-rtpane <%- sty('--ac:' + r.ac) %>>
+          <div class="rt__l">
+            <span class="rt__chip"><%= r.chip %></span>
+            <h3><%= r.desc %></h3>
+            <ul class="rt__list"><% r.items.forEach(function (it, ii) { %><li><b><%= ii + 1 %></b><span><%= it %></span></li><% }); %></ul>
+            <div class="rt__act">
+              <a class="rt__go" href="<%= r.href %>"><span><%= r.cta %></span><i aria-hidden="true"><%- UP %></i></a>
+              <a class="rt__ghost" href="/guide?role=<%= r.key === 'org' ? 'organizer' : r.key === 'exh' ? 'exhibitor' : 'attendee' %>">Read the guide</a>
+            </div>
+          </div>
+          <div class="rt__r">
+            <span class="rt__no" aria-hidden="true">0<%= ri + 1 %></span>
+            <div class="rt__art" aria-hidden="true">
+              
+          <% if (r.key === 'org') { %>
+            <svg viewBox="0 0 260 150">
+              <defs><filter id="svGl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter></defs>
+              <g fill="none" stroke="#7dd3fc" stroke-opacity=".7" stroke-width="1.4" stroke-dasharray="3 4" class="svc__flow">
+                <path d="M46 20 C110 20 118 75 176 75"/><path d="M46 56 C100 56 118 75 176 75"/><path d="M46 94 C100 94 118 75 176 75"/><path d="M46 130 C110 130 118 75 176 75"/>
+              </g>
+              <% for (var q = 0; q < 4; q++) { %><rect x="10" y="<%= 6 + q * 36 %>" width="36" height="28" rx="8" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.2)"/><rect x="22" y="<%= 16 + q * 36 %>" width="12" height="8" rx="2" fill="none" stroke="#bae6fd" stroke-opacity=".9" stroke-width="1.4"/><% } %>
+              <rect x="176" y="48" width="56" height="54" rx="16" fill="#38bdf8" opacity=".5" filter="url(#svGl)"/>
+              <rect x="176" y="48" width="56" height="54" rx="16" fill="rgba(125,211,252,.18)" stroke="#7dd3fc" stroke-width="1.5"/>
+              <g fill="none" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="192" y="64" width="24" height="22" rx="4"/><path d="M198 60v6M210 60v6M192 73h24"/></g>
+            </svg>
+          <% } else if (r.key === 'exh') { %>
+            <svg viewBox="0 0 260 150">
+              <defs><linearGradient id="svAr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a78bfa" stop-opacity=".55"/><stop offset="1" stop-color="#a78bfa" stop-opacity="0"/></linearGradient></defs>
+              <path d="M6 138 C40 130 52 98 84 104 S128 128 150 84 S200 22 254 40 V150 H6Z" fill="url(#svAr)"/>
+              <path d="M6 138 C40 130 52 98 84 104 S128 128 150 84 S200 22 254 40" fill="none" stroke="#c4b5fd" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M6 146 C46 140 66 120 100 124 S150 138 176 108 S224 70 254 76" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.6" stroke-linecap="round"/>
+              <circle cx="190" cy="36" r="5" fill="#fff" stroke="#a78bfa" stroke-width="3"/>
+              <rect x="150" y="2" width="84" height="22" rx="8" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.3)"/><text x="192" y="17" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" font-family="sans-serif">&#8593; More leads</text>
+            </svg>
+          <% } else { %>
+            <svg viewBox="0 0 260 150">
+              <defs><filter id="svGl2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter></defs>
+              <g fill="none" stroke="#7dd3fc" stroke-opacity=".35"><circle cx="130" cy="75" r="30"/><circle cx="130" cy="75" r="52"/><circle cx="130" cy="75" r="72" stroke-opacity=".2"/></g>
+              <g class="svc__orbit"><circle cx="130" cy="3" r="4.5" fill="#7dd3fc"/><circle cx="202" cy="75" r="4.5" fill="#c4b5fd"/><circle cx="130" cy="147" r="4.5" fill="#7dd3fc"/><circle cx="58" cy="75" r="4.5" fill="#c4b5fd"/></g>
+              <rect x="104" y="49" width="52" height="52" rx="16" fill="#818cf8" opacity=".45" filter="url(#svGl2)"/>
+              <rect x="104" y="49" width="52" height="52" rx="16" fill="rgba(165,180,252,.2)" stroke="#a5b4fc" stroke-width="1.5"/>
+              <g fill="none" stroke="#e0e7ff" stroke-width="2" stroke-linejoin="round"><rect x="115" y="60" width="12" height="12" rx="2"/><rect x="133" y="60" width="12" height="12" rx="2"/><rect x="115" y="78" width="12" height="12" rx="2"/><path d="M133 78h5v5M145 78v12h-12"/></g>
+            </svg>
+          <% } %>
+          
+            </div>
+          </div>
+        </article>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Live numbers (database se; sirf jo > 0 ho wahi dikhta hai) -->
+  <%
+    var _sn = [
+      ['Expos listed', svStats.expos, '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>'],
+      ['Approved exhibitors', svStats.exhibitors, '<path d="M3 9l1.5-5h15L21 9M3 9h18M5 13v8h14v-8"/>'],
+      ['Booths on the floor', svStats.booths, '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>'],
+      ['Sessions scheduled', svStats.sessions, '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>']
+    ].filter(function (x) { return x[1] > 0; });
+  %>
+  <% if (_sn.length) { %>
+  <section class="svx svn" aria-label="EventSphere in numbers">
+    <div class="svx__in">
+      <div class="svn__box">
+        <span class="svn__g svn__g--a" aria-hidden="true"></span><span class="svn__g svn__g--b" aria-hidden="true"></span>
+        <div class="svn__head"><span class="svn__live"><i aria-hidden="true"></i>Live on EventSphere</span></div>
+        <div class="svn__row">
+          <% _sn.forEach(function (x) { %><div class="svn__c"><span class="svn__ic"><%- ico(x[2], 22) %></span><b data-count="<%= x[1] %>"><%= x[1] %></b><span class="svn__l"><%= x[0] %></span></div><% }) %>
+        </div>
+      </div>
+    </div>
+  </section>
+  <% } %>
+
+  <!-- Journey -->
+  <section class="svx svj" aria-labelledby="svjT">
+    <div class="svx__in">
+      <div class="svx__head"><span class="svx__tag">How it works</span><h2 id="svjT">From first idea to the closing day, <em>in five steps</em></h2></div>
+      <ol class="svj__row" data-svj>
+        <% [
+          ['Organizer', 'Create the expo', 'Set dates, venue and sessions, then add booths.', '<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/>'],
+          ['Exhibitor', 'Apply and get approved', 'Send company details. The organizer approves in one click.', '<path d="M5 12.5l4.2 4.2L19 7"/><circle cx="12" cy="12" r="9"/>'],
+          ['Exhibitor', 'Reserve and pay', 'Pick a booth on the floor plan and pay online.', '<path d="M3 9l1.5-5h15L21 9M3 9h18M5 13v8h14v-8"/>'],
+          ['Attendee', 'Register and get a pass', 'Join the expo and get a personal QR pass.', '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM19 19h1"/>'],
+          ['Everyone', 'Run the day', 'Staff scan passes at the gate.', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>']
+        ].forEach(function (st, i) { %>
+        <li class="svj__li svj__li--<%= i + 1 %>">
+          <span class="svj__node" aria-hidden="true"><%= i + 1 %></span>
+          <div class="svj__card">
+            <span class="svj__ic"><%- ico(st[3], 24) %></span>
+            <em class="svj__role"><%= st[0] %></em>
+            <h3><%= st[1] %></h3>
+            <p><%= st[2] %></p>
+          </div>
+        </li>
+        <% }) %>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Tools bento -->
+  <section class="svx svt" aria-labelledby="svtT">
+    <div class="svx__in">
+      <div class="svx__head"><span class="svx__tag">Built-in tools</span><h2 id="svtT">Every tool the expo needs, <em>already connected</em></h2></div>
+      <div class="svt__g">
+        <article class="svt__c svt__c--floor">
+          <h3>Four booth zones</h3>
+          <p>Standard, Premium, Corner and VIP. The organizer sets each price.</p>
+          <ul class="svt__zones">
+            <% [['Standard', 'Aisle-facing booth', '#7dd3fc'], ['Premium', 'High-traffic location', '#c4b5fd'], ['Corner', 'Open on two sides', '#fbbf24'], ['VIP', 'Prime central location', '#f0abfc']].forEach(function (z) { %>
+            <li <%- sty('--z:' + z[2]) %>><i aria-hidden="true"></i><b><%= z[0] %></b><span><%= z[1] %></span></li>
+            <% }) %>
+          </ul>
+          <a class="svt__link" href="/pricing">See booth pricing <i aria-hidden="true"><%- UP %></i></a>
+        </article>
+        <article class="svt__c svt__c--ap"><span class="svt__ic"><%- ico('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>', 22) %></span><h3>One-click approvals</h3><p>Approve or reject exhibitors and they are told instantly.</p></article>
+        <article class="svt__c svt__c--se"><span class="svt__ic"><%- ico('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M8 15h4"/>', 22) %></span><h3>Session scheduling</h3><p>Speakers, halls and times, with bookmarks and reminders.</p></article>
+        <article class="svt__c svt__c--qr"><div class="svt__qr" aria-hidden="true"><% for (var qi = 0; qi < 25; qi++) { %><i<%- [0,1,2,4,5,6,10,12,14,18,20,22,23,24,8,16].indexOf(qi) > -1 ? ' class="on"' : '' %>></i><% } %></div><h3>QR check-in</h3><p>One scan at the gate. Fake or duplicate passes are rejected.</p></article>
+        <article class="svt__c svt__c--ms"><span class="svt__ic"><%- ico('<path d="M4 5h16a1 1 0 011 1v10a1 1 0 01-1 1h-9l-5 4v-4H4a1 1 0 01-1-1V6a1 1 0 011-1z"/>', 22) %></span><h3>Direct messaging</h3><p>Visitors and exhibitors talk inside the platform.</p></article>
+        <article class="svt__c svt__c--rp">
+          <div><h3>Reports you can download</h3><p>Booth traffic, session popularity and CSV exports to plan the next edition.</p></div>
+          <div class="svt__bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </article>
+        <a class="svt__c svt__c--go" href="/work"><b>See it in action</b><span>Browse live and upcoming expos</span><i aria-hidden="true"><%- UP %></i></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Benefits (accordion) -->
+  <section class="svb" aria-labelledby="svbTitle">
+    <div class="svb__in">
+      <article class="svb__card">
+        <div class="svb__bg" <%- sty(pic('/assets/img/expo25.jpg', 330)) %> role="img" aria-label="Expo organizer at work"></div>
+        <a class="svb__arrow" href="/work" aria-label="Browse expos"><%- UP %></a>
+        <span class="svb__eyebrow">Why EventSphere</span>
+        <h2 id="svbTitle">Expo management that takes your event to the <em>next level</em></h2>
+        <p>Replace spreadsheets, chat groups and paper passes with tools built for the whole expo journey.</p>
+        <div class="svb__bot">
+          <div class="svb__rep"><span>Replaces</span><s>Spreadsheets</s><s>Chat groups</s><s>Paper passes</s></div>
+          <a class="svb__cta" href="/work"><span>Browse expos</span><i aria-hidden="true"><%- UP %></i></a>
+        </div>
+      </article>
+
+      <div class="svb__panel">
+        <div class="svb__top">
+          <span class="svb__pill">Benefits</span>
+          <p class="svb__sub">Six ways EventSphere helps you run the expo</p>
+        </div>
+        <div class="svb__list" data-sacc>
+          <% benefits.forEach(function (b, i) { %>
+          <div class="svb__item<%= i === 0 ? ' is-open' : '' %>">
+            <h3><button type="button" class="svb__q" aria-expanded="<%= i === 0 ? 'true' : 'false' %>" aria-controls="svb<%= i %>"><b class="svb__n" aria-hidden="true">0<%= i + 1 %></b><span><%= b[1] %></span><i class="svb__pm" aria-hidden="true"></i></button></h3>
+            <div class="svb__a" id="svb<%= i %>"><div><p><%= b[2] %></p><a class="svb__more" href="/guide?role=<%= b[0] %>">Read the <%= b[0] %> guide <%- ico('<path d="M5 12h14M13 6l6 6-6 6"/>', 15) %></a></div></div>
+          </div>
+          <% }); %>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. CTA -->
+  <section class="band">
+    <div class="band__in">
+      <h2>Ready to run your next expo?</h2>
+      <p>Create a free account and explore the platform in minutes.</p>
+      <div class="ph__btns"><a class="hx-btn hx-btn--primary" href="/auth/register">Create an account</a><a class="hx-btn hx-btn--ghost" href="/contact">Talk to us</a></div>
+    </div>
+  </section>
+</main>
+<%- include('../partials/website/bottom') %>

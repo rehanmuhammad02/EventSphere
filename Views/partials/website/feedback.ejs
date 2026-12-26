@@ -1,0 +1,54 @@
+<%
+  var sty = function (v) { return v ? 'style="' + String(v).replace(/"/g, '&quot;') + '"' : ''; };
+  var fbs = (typeof feedbacks !== 'undefined' && Array.isArray(feedbacks)) ? feedbacks : [];
+  var pal = { exhibitor: ['#f97316', '#db2777'], attendee: ['#00a6d6', '#6d4aff'] };
+  var stars = function (n) { n = Math.max(0, Math.min(5, Math.round(n || 0))); return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n); };
+  var rated = fbs.filter(function (f) { return f.rating > 0; });
+  var avg = rated.length ? (rated.reduce(function (a, f) { return a + f.rating; }, 0) / rated.length) : 0;
+%>
+<section class="fb" id="feedback" aria-labelledby="fbTitle" data-fb>
+  <span class="fb__blob fb__blob--a" aria-hidden="true"></span>
+  <span class="fb__blob fb__blob--b" aria-hidden="true"></span>
+  <span class="fb__glow" aria-hidden="true"></span>
+
+  <div class="fb__head">
+    <span class="fb__eyebrow">Feedback</span>
+    <h2 id="fbTitle">Real people. <em>Real results.</em></h2>
+    <p>Organizers, exhibitors and attendees share what changed after moving their expo to EventSphere.</p>
+    <% if (avg) { %><div class="fb__sum"><b><%= avg.toFixed(1) %></b><span class="fb__sumstars" aria-hidden="true"><%= stars(avg) %></span><small>from <%= rated.length %> review<%= rated.length === 1 ? '' : 's' %></small></div><% } %>
+  </div>
+
+  <% if (!fbs.length) { %>
+  <div class="fb__empty">
+    <h3>No feedback yet</h3>
+    <p>Attendees and exhibitors can share their experience from their dashboard. The best reviews will appear here.</p>
+    <a href="/auth/login">Log in to share feedback &rarr;</a>
+  </div>
+  <% } else { %>
+  <div class="fb__stage" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Feedback from our community" data-fbstage>
+    <% fbs.forEach(function(f, i){ var c = pal[f.role] || pal.attendee; %>
+    <article class="fbc" data-fbc data-pos="<%= i === 0 ? '0' : (i <= 2 ? i : 'far') %>" <%- sty("--c1:" + c[0] + ";--c2:" + c[1]) %> aria-label="Feedback <%= i + 1 %> of <%= fbs.length %>">
+      <div class="fbc__in">
+        <div class="fbc__txt">
+          <div>
+            <% if (f.rating) { %><span class="fbc__stars" role="img" aria-label="<%= f.rating %> out of 5"><%= stars(f.rating) %></span><% } %>
+            <h3><%= f.subject %></h3>
+          </div>
+          <div class="fbc__bottom">
+            <blockquote>&ldquo;<%= f.message %>&rdquo;</blockquote>
+            <div class="fbc__who"><span><%= f.name %></span><span><%= f.role === 'exhibitor' ? 'Exhibitor' : 'Attendee' %><% if (f.cat && f.cat !== 'general') { %> &middot; <%= f.cat %><% } %></span></div>
+          </div>
+        </div>
+        <div class="fbc__art" aria-hidden="true"><i></i><i></i><b><%= f.ini %></b></div>
+      </div>
+    </article>
+    <% }) %>
+  </div>
+
+  <div class="fb__dots" role="tablist" aria-label="Choose feedback">
+    <% fbs.forEach(function(f, i){ %><button type="button" class="fb__dot<%= i === 0 ? ' is-on' : '' %>" data-fbd aria-label="Show feedback from <%= f.name %>"><i></i></button><% }) %>
+  </div>
+  <% } %>
+
+  <p class="fb__more"><a href="/contact">Share your own feedback <span aria-hidden="true">&rarr;</span></a></p>
+</section>

@@ -1,0 +1,248 @@
+<%- include('../partials/header', { title: 'Users · EventSphere', crumb: 'Users' }) %>
+<%
+  var all = users || [];
+  var count = function (r) { return all.filter(function (u) { return u.role === r; }).length; };
+  var blocked = all.filter(function (u) { return u.status === 'blocked'; }).length;
+  var day = function (d) { var x = new Date(d); return d && !isNaN(x) ? x.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '-'; };
+  var add = (typeof addForm !== 'undefined' && addForm) ? addForm : null;
+  var stats = [['Total users', all.length, 'c1'], ['Attendees', count('attendee'), 'c4'], ['Exhibitors', count('exhibitor'), 'c2'], ['Admins', count('admin'), 'c3']];
+%>
+<link rel="stylesheet" href="/assets/css/admin-users.css" />
+<link rel="stylesheet" href="/assets/css/exhibitor-dashboard.css" />
+
+    <main class="page us">
+
+      <header class="us-hero">
+        <span class="us-blob us-blob--a" aria-hidden="true"></span>
+        <span class="us-blob us-blob--b" aria-hidden="true"></span>
+        <div class="us-hero__txt">
+          <h1>Users</h1>
+          <p>All registered users from the database. Add, edit or remove accounts.</p>
+        </div>
+        <button class="us-btn us-btn--solid" type="button" id="addOpen">+ Add user</button>
+      </header>
+
+      <% if (success) { %><div class="us-alert us-alert--ok" role="status"><%= success %></div><% } %>
+      <% if (error) { %><div class="us-alert us-alert--bad" role="alert"><%= error %></div><% } %>
+
+      <section class="us-kpis" aria-label="Summary">
+        <% stats.forEach(function (s) { %>
+          <div class="us-kpi"><span class="us-kpi__bar <%= s[2] %>"></span><span class="us-kpi__l"><%= s[0] %></span><b class="us-kpi__v"><%= s[1] %></b></div>
+        <% }); %>
+      </section>
+
+      <% if (editing) { %>
+      <form class="us-panel" id="edit" action="/admin/users/<%= editing._id %>/edit" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrf %>" />
+        <div class="us-ph"><h2>Edit user: <%= editing.email %></h2></div>
+        <div class="us-form">
+          <div class="us-field">
+            <label for="f-name">Full name</label>
+            <input class="us-input" id="f-name" placeholder="Enter full name" name="fullName" type="text" value="<%= editing.fullName %>" required />
+          </div>
+          <div class="us-field">
+            <label for="f-email">Email</label>
+            <input class="us-input" id="f-email" placeholder="user@example.com" name="email" type="email" value="<%= editing.email %>" required />
+          </div>
+          <div class="us-field">
+            <label for="f-role">Role</label>
+            <select class="us-input" id="f-role" name="role" <%= String(editing._id) === currentId ? 'disabled' : '' %>>
+              <% ['admin', 'exhibitor', 'attendee'].forEach(function (role) { %>
+                <option value="<%= role %>" <%= editing.role === role ? 'selected' : '' %>><%= role %></option>
+              <% }); %>
+            </select>
+          </div>
+          <div class="us-field">
+            <label for="f-status">Status</label>
+            <select class="us-input" id="f-status" name="status" <%= String(editing._id) === currentId ? 'disabled' : '' %>>
+              <% ['active', 'pending', 'blocked'].forEach(function (status) { %>
+                <option value="<%= status %>" <%= editing.status === status ? 'selected' : '' %>><%= status %></option>
+              <% }); %>
+            </select>
+          </div>
+        </div>
+        <div class="us-actions">
+          <a class="us-btn us-btn--ghost" href="/admin/users">Cancel</a>
+          <button class="us-btn us-btn--solid" type="submit">Save changes</button>
+        </div>
+      </form>
+      <% } %>
+
+      <div class="apf" id="usRoles" role="group" aria-label="Filter by role">
+        <button type="button" class="apf__b is-on" data-role="">All<i><%= all.length %></i></button>
+        <button type="button" class="apf__b" data-role="attendee">Attendees<i><%= count('attendee') %></i></button>
+        <button type="button" class="apf__b" data-role="exhibitor">Exhibitors<i><%= count('exhibitor') %></i></button>
+        <button type="button" class="apf__b" data-role="admin">Admins<i><%= count('admin') %></i></button>
+      </div>
+
+      <section class="us-panel us-panel--flush">
+        <div class="us-ph">
+          <h2>All users (<span id="usCount"><%= all.length %></span>)</h2>
+          <div class="us-tools">
+            <input class="us-input us-search" id="usSearch" type="search" placeholder="Search name or email" aria-label="Search users" />
+          </div>
+        </div>
+        <div class="us-scroll">
+          <table class="us-table">
+            <thead>
+              <tr><th>User</th><th>Role</th><th>Joined</th><th>Status</th><th class="us-right">Actions</th></tr>
+            </thead>
+            <tbody id="usBody">
+              <% all.forEach(function (item) { %>
+                <tr data-role="<%= item.role %>" data-q="<%= (String(item.fullName || '') + ' ' + String(item.email || '')).toLowerCase() %>">
+                  <td>
+                    <div class="us-person">
+                      <% if (item.profileImage) { %>
+                        <img class="us-avatar" src="<%= item.profileImage %>" referrerpolicy="no-referrer" width="36" height="36" alt="" loading="lazy" />
+                      <% } else { %>
+                        <span class="us-avatar" aria-hidden="true"><%= (item.fullName || 'U').charAt(0).toUpperCase() %></span>
+                      <% } %>
+                      <span><span class="us-person__name"><%= item.fullName %></span><span class="us-person__sub"><%= item.email %></span></span>
+                    </div>
+                  </td>
+                  <td><span class="us-badge us-badge--<%= item.role %>"><%= item.role %></span></td>
+                  <td class="us-muted"><%= day(item.createdAt) %></td>
+                  <td>
+                    <span class="us-badge us-badge--<%= item.status === 'active' ? 'ok' : (item.status === 'blocked' ? 'bad' : 'warn') %>"><i></i><%= item.status %></span>
+                    <% if (!item.isVerified) { %><span class="us-badge">unverified</span><% } %>
+                  </td>
+                  <td class="us-right">
+                    <div class="us-rowact">
+                      <a class="us-btn us-btn--ghost us-btn--sm" href="/admin/users/<%= item._id %>/edit#edit">Edit</a>
+                      <% if (String(item._id) !== currentId) { %>
+                        <button class="us-btn us-btn--danger us-btn--sm" type="button"
+                                data-delete-url="/admin/users/<%= item._id %>/delete"
+                                data-delete-name="<%= item.fullName %>"
+                                data-delete-email="<%= item.email %>">Delete</button>
+                      <% } else { %>
+                        <button class="us-btn us-btn--ghost us-btn--sm" type="button" disabled>You</button>
+                      <% } %>
+                    </div>
+                  </td>
+                </tr>
+              <% }); %>
+              <tr id="usNone" <%= all.length ? 'hidden' : '' %>><td colspan="5" class="us-muted">No users found.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Add user modal -->
+<dialog class="adduser" id="addModal" aria-labelledby="addTitle" <%= add ? 'data-open' : '' %>>
+  <h2 id="addTitle">Add user</h2>
+  <% if (add) { %><p role="alert" class="us-alert us-alert--bad"><%= add.error %></p><% } %>
+  <form action="/admin/users" method="POST">
+    <input type="hidden" name="_csrf" value="<%= csrf %>" />
+    <div class="us-field">
+      <label for="a-name">Full name</label>
+      <input class="us-input" id="a-name" placeholder="Enter full name" name="fullName" type="text" value="<%= add ? add.fullName : '' %>" required autofocus />
+    </div>
+    <div class="us-field">
+      <label for="a-email">Email</label>
+      <input class="us-input" id="a-email" placeholder="user@example.com" name="email" type="email" value="<%= add ? add.email : '' %>" autocomplete="off" required />
+    </div>
+    <div class="us-field">
+      <label for="a-pass">Password</label>
+      <div class="us-passrow">
+        <input class="us-input" id="a-pass" name="password" type="password" minlength="8" autocomplete="new-password" placeholder="Min. 8 characters" required />
+        <button class="us-btn us-btn--ghost" type="button" id="addShow">Show</button>
+      </div>
+    </div>
+    <div class="us-field">
+      <label for="a-role">Role</label>
+      <select class="us-input" id="a-role" name="role">
+        <% ['attendee', 'exhibitor', 'admin'].forEach(function (role) { %>
+          <option value="<%= role %>" <%= add && add.role === role ? 'selected' : '' %>><%= role %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="us-field">
+      <label for="a-status">Status</label>
+      <select class="us-input" id="a-status" name="status">
+        <% ['active', 'pending', 'blocked'].forEach(function (status) { %>
+          <option value="<%= status %>" <%= add && add.status === status ? 'selected' : '' %>><%= status %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="adduser__actions">
+      <button class="us-btn us-btn--ghost" type="button" id="addCancel">Cancel</button>
+      <button class="us-btn us-btn--solid" type="submit">Add user</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Delete confirmation modal -->
+<dialog class="confirm" id="deleteModal" aria-labelledby="deleteTitle">
+  <h2 id="deleteTitle">Delete user?</h2>
+  <p>You are about to delete <b id="deleteName"></b> (<span id="deleteEmail"></span>). This cannot be undone.</p>
+  <form id="deleteForm" method="POST">
+    <input type="hidden" name="_csrf" value="<%= csrf %>" />
+    <button class="us-btn us-btn--ghost" type="button" id="deleteCancel" autofocus>Cancel</button>
+    <button class="us-btn us-btn--danger" type="submit">Yes, delete</button>
+  </form>
+</dialog>
+
+<script>
+  (function () {
+    // Add user
+    var modal = document.getElementById('addModal');
+    var pass = document.getElementById('a-pass');
+    var show = document.getElementById('addShow');
+    document.getElementById('addOpen').addEventListener('click', function () { modal.showModal(); });
+    document.getElementById('addCancel').addEventListener('click', function () { modal.close(); });
+    show.addEventListener('click', function () {
+      var hidden = pass.type === 'password';
+      pass.type = hidden ? 'text' : 'password';
+      show.textContent = hidden ? 'Hide' : 'Show';
+    });
+    if (modal.hasAttribute('data-open')) modal.showModal(); // error ke baad
+
+    // Delete
+    var del = document.getElementById('deleteModal');
+    var form = document.getElementById('deleteForm');
+    document.querySelectorAll('[data-delete-url]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        form.action = button.dataset.deleteUrl;
+        document.getElementById('deleteName').textContent = button.dataset.deleteName;
+        document.getElementById('deleteEmail').textContent = button.dataset.deleteEmail;
+        del.showModal();
+      });
+    });
+    document.getElementById('deleteCancel').addEventListener('click', function () { del.close(); });
+    [modal, del].forEach(function (d) {
+      d.addEventListener('click', function (e) {
+        if (e.target !== d) return;
+        var r = d.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
+      });
+    });
+
+    // Search + role filter
+    var q = document.getElementById('usSearch'), role = '';
+    var rows = [].slice.call(document.querySelectorAll('#usBody tr[data-role]'));
+    var none = document.getElementById('usNone'), counter = document.getElementById('usCount');
+    function apply() {
+      var term = q.value.trim().toLowerCase(), n = 0;
+      rows.forEach(function (r) {
+        var ok = (!role || r.dataset.role === role) && (!term || r.dataset.q.indexOf(term) > -1);
+        r.hidden = !ok; if (ok) n++;
+      });
+      none.hidden = n > 0; counter.textContent = n;
+    }
+    q.addEventListener('input', apply);
+    document.querySelectorAll('#usRoles button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        document.querySelectorAll('#usRoles button').forEach(function (x) { x.classList.remove('is-on'); });
+        b.classList.add('is-on'); role = b.dataset.role; apply();
+      });
+    });
+  })();
+</script>
+
+<div class="toasts" aria-live="polite"></div>
+<script src="/assets/js/app.js" defer></script>
+</body>
+</html>

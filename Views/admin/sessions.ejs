@@ -1,0 +1,245 @@
+<%- include('../partials/header', { title: 'Sessions · EventSphere', crumb: 'Sessions' }) %>
+<%
+  var events     = typeof events     !== 'undefined' ? events     : [];
+  var chosen     = typeof chosen     !== 'undefined' ? chosen     : null;
+  var days       = typeof days       !== 'undefined' ? days       : [];
+  var type       = typeof type       !== 'undefined' ? type       : 'all';
+  var typeCounts = typeof typeCounts !== 'undefined' ? typeCounts : { all: 0 };
+  var stats      = typeof stats      !== 'undefined' ? stats      : { total: 0, days: 0, speakers: 0, halls: 0, cancelled: 0 };
+  var types      = typeof types      !== 'undefined' ? types      : ['keynote', 'talk', 'workshop', 'panel', 'networking'];
+  var form       = typeof form       !== 'undefined' ? form       : null;
+  var success    = typeof success    !== 'undefined' ? success    : '';
+  var error      = typeof error      !== 'undefined' ? error      : '';
+  var csrf       = typeof csrf       !== 'undefined' ? csrf       : (typeof csrfToken !== 'undefined' ? csrfToken : '');
+
+  var dayNum   = function (d) { return new Date(d).toLocaleDateString('en-GB', { day: '2-digit', timeZone: 'UTC' }); };
+  var monShort = function (d) { return new Date(d).toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }); };
+  var fmtDay   = function (d) { return new Date(d).toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }); };
+  var isoDay   = function (d) { var x = new Date(d); return isNaN(x) ? '' : x.toISOString().slice(0, 10); };
+  var capWord  = function (w) { return w ? w.charAt(0).toUpperCase() + w.slice(1) : ''; };
+%>
+<link rel="stylesheet" href="/assets/css/sessions.css" />
+<link rel="stylesheet" href="/assets/css/exhibitor-dashboard.css" />
+
+    <main class="page ss">
+
+      <header class="ss-hero">
+        <span class="ss-blob ss-blob--a" aria-hidden="true"></span>
+        <span class="ss-blob ss-blob--b" aria-hidden="true"></span>
+        <div class="ss-hero__txt">
+          <h1>Sessions</h1>
+          <p>Create the event schedule: sessions, speakers, halls and time slots.</p>
+        </div>
+        <% if (events.length) { %><button class="ss-btn ss-btn--solid" type="button" id="ssAdd">+ Add session</button><% } %>
+      </header>
+
+      <% if (success) { %><div class="ss-alert ss-alert--ss-ok" role="status"><%= success %></div><% } %>
+      <% if (error) { %><div class="ss-alert ss-alert--ss-bad" role="alert"><%= error %></div><% } %>
+      <% if (form && form.error) { %><div class="ss-alert ss-alert--ss-bad" role="alert"><%= form.error %></div><% } %>
+
+      <% if (!events.length) { %>
+      <section class="ss-emptybox">
+        <h2>No events yet</h2>
+        <p class="ss-mute">Create an expo event first, then add its sessions here.</p>
+        <a class="ss-btn ss-btn--main" href="/admin/events">Go to events</a>
+      </section>
+      <% } else { %>
+
+      <nav class="apf" aria-label="Events">
+        <% events.forEach(function (ev) { %>
+          <a href="/admin/sessions?event=<%= ev._id %>" class="apf__b<%= chosen && String(ev._id) === String(chosen._id) ? ' is-on' : '' %>"><%= ev.title %></a>
+        <% }); %>
+      </nav>
+
+      <% if (stats.total) { %>
+      <section class="ss-kpis" aria-label="Summary">
+        <div class="ss-kpi"><span class="ss-kpi__bar c1"></span><span>Sessions</span><b><%= stats.total %></b></div>
+        <div class="ss-kpi"><span class="ss-kpi__bar c2"></span><span>Days</span><b><%= stats.days %></b></div>
+        <div class="ss-kpi"><span class="ss-kpi__bar c4"></span><span>Halls</span><b><%= stats.halls %></b></div>
+        <div class="ss-kpi"><span class="ss-kpi__bar c3"></span><span>Cancelled</span><b><%= stats.cancelled %></b></div>
+      </section>
+
+      <nav class="apf" aria-label="Filter by type">
+        <a href="/admin/sessions?event=<%= chosen._id %>&type=all" class="apf__b<%= type === 'all' ? ' is-on' : '' %>">All<i><%= typeCounts.all || 0 %></i></a>
+        <% types.forEach(function (t) { %>
+          <a href="/admin/sessions?event=<%= chosen._id %>&type=<%= t %>" class="apf__b<%= type === t ? ' is-on' : '' %>"><%= capWord(t) %><i><%= typeCounts[t] || 0 %></i></a>
+        <% }); %>
+      </nav>
+      <% } %>
+
+      <% if (!days.length) { %>
+      <section class="ss-emptybox">
+        <h2>No sessions yet</h2>
+        <p class="ss-mute">Add the first session for this event.</p>
+        <button class="ss-btn ss-btn--main" type="button" id="ssAdd2">+ Add session</button>
+      </section>
+      <% } %>
+
+      <% days.forEach(function (day) { %>
+        <h3 style="margin: 20px 0 10px; font-size: 1rem; opacity: 0.85;"><%= fmtDay(day.date) %></h3>
+        <div class="xc-grid">
+        <% day.items.forEach(function (s) { %>
+          <%- include('../partials/ex-card', { type: 'session', item: s, admin: true, token: csrf }) %>
+        <% }); %>
+        </div>
+      <% }); %>
+
+      <% } %>
+    </main>
+  </div>
+</div>
+
+<!-- Add / Edit session -->
+<dialog class="ss-dialog" id="ssModal" aria-labelledby="ssModalTitle">
+  <h2 id="ssModalTitle">Add session</h2>
+  <form id="ssForm" action="/admin/sessions" method="POST">
+    <input type="hidden" name="_csrf" value="<%= csrf %>" />
+    <input type="hidden" name="eventId" value="<%= chosen ? chosen._id : '' %>" />
+    <div class="ss-field">
+      <label for="s-title">Session title</label>
+      <input class="ss-input" id="s-title" name="title" type="text" maxlength="120" placeholder="e.g. Future of AI in Pakistan" required />
+    </div>
+    <div class="ss-two">
+      <div class="ss-field">
+        <label for="s-type">Session type</label>
+        <select class="ss-input" id="s-type" name="type" required>
+          <% types.forEach(function (t) { %>
+            <option value="<%= t %>"><%= capWord(t) %></option>
+          <% }); %>
+        </select>
+      </div>
+      <div class="ss-field">
+        <label for="s-hall">Hall / room</label>
+        <input class="ss-input" id="s-hall" name="hall" type="text" maxlength="60" placeholder="e.g. Hall A" required />
+      </div>
+    </div>
+    <div class="ss-two">
+      <div class="ss-field">
+        <label for="s-speaker">Speaker name <span class="ss-mute">(optional)</span></label>
+        <input class="ss-input" id="s-speaker" name="speaker" type="text" maxlength="80" placeholder="e.g. Dr. Ayesha Khan" />
+      </div>
+      <div class="ss-field">
+        <label for="s-capacity">Capacity <span class="ss-mute">(0 = unlimited)</span></label>
+        <input class="ss-input" id="s-capacity" name="capacity" type="number" min="0" max="100000" value="0" placeholder="e.g. 100" />
+      </div>
+    </div>
+    <div class="ss-two">
+      <div class="ss-field">
+        <label for="s-date">Date</label>
+        <input class="ss-input" id="s-date" name="date" type="date"
+          min="<%= chosen && chosen.startDate ? isoDay(chosen.startDate) : '' %>"
+          max="<%= chosen && chosen.endDate ? isoDay(chosen.endDate) : '' %>" required />
+      </div>
+      <div class="ss-field" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+        <div>
+          <label for="s-start">Start</label>
+          <input class="ss-input" id="s-start" name="startTime" type="time" required />
+        </div>
+        <div>
+          <label for="s-end">End</label>
+          <input class="ss-input" id="s-end" name="endTime" type="time" required />
+        </div>
+      </div>
+    </div>
+    <div class="ss-field">
+      <label for="s-desc">Description <span class="ss-mute">(optional)</span></label>
+      <textarea class="ss-input" id="s-desc" name="description" rows="3" maxlength="600" placeholder="A few lines about the session"></textarea>
+    </div>
+    <div class="ss-dialog__actions">
+      <button class="ss-btn ss-btn--edit" type="button" id="ssCancel">Cancel</button>
+      <button class="ss-btn ss-btn--main" type="submit" id="ssSave">Add session</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Delete session -->
+<dialog class="ss-dialog ss-dialog--sm" id="ssDelModal" aria-labelledby="ssDelTitle">
+  <h2 id="ssDelTitle">Delete session?</h2>
+  <p class="ss-mute ss-dialog__p">You are about to delete <b id="ssDelName"></b>. This cannot be undone.</p>
+  <form id="ssDelForm" method="POST">
+    <input type="hidden" name="_csrf" value="<%= csrf %>" />
+    <div class="ss-dialog__actions">
+      <button class="ss-btn ss-btn--edit" type="button" id="ssDelCancel" autofocus>Cancel</button>
+      <button class="ss-btn ss-btn--danger" type="submit">Yes, delete</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  (function () {
+    var xcRoot = document.documentElement;
+    document.addEventListener('click', function (e) {
+      var o = e.target.closest ? e.target.closest('[data-xc-open]') : null;
+      if (o) {
+        var dlg = document.getElementById(o.getAttribute('data-xc-open'));
+        if (dlg && dlg.showModal) { dlg.showModal(); xcRoot.classList.add('xcm-lock'); dlg.scrollTop = 0; }
+        return;
+      }
+      var x = e.target.closest ? e.target.closest('[data-xc-close]') : null;
+      if (x) { var d = x.closest('dialog'); if (d) d.close(); return; }
+      if (e.target.classList && e.target.classList.contains('xcm')) e.target.close();
+    });
+    document.addEventListener('close', function (e) {
+      if (e.target.classList && e.target.classList.contains('xcm')) xcRoot.classList.remove('xcm-lock');
+    }, true);
+
+    var modal = document.getElementById('ssModal');
+    var form = document.getElementById('ssForm');
+    var title = document.getElementById('ssModalTitle');
+    var save = document.getElementById('ssSave');
+    var fields = {
+      title: 's-title', type: 's-type', speaker: 's-speaker', hall: 's-hall',
+      date: 's-date', capacity: 's-capacity', start: 's-start', end: 's-end', description: 's-desc'
+    };
+
+    function openModal(data) {
+      form.reset();
+      var editing = !!(data && data.id);
+      form.action = editing ? '/admin/sessions/' + data.id + '/update' : '/admin/sessions';
+      title.textContent = editing ? 'Edit session' : 'Add session';
+      save.textContent = editing ? 'Save changes' : 'Add session';
+      Object.keys(fields).forEach(function (key) {
+        var el = document.getElementById(fields[key]);
+        if (editing) {
+          el.value = data[key] || (key === 'capacity' ? 0 : '');
+        } else {
+          el.value = key === 'capacity' ? 0 : (key === 'type' ? 'talk' : '');
+        }
+      });
+      modal.showModal();
+    }
+
+    ['ssAdd', 'ssAdd2'].forEach(function (id) {
+      var button = document.getElementById(id);
+      if (button) button.addEventListener('click', function () { openModal(null); });
+    });
+    document.querySelectorAll('[data-edit]').forEach(function (button) {
+      button.addEventListener('click', function () { openModal(Object.assign({}, button.dataset)); });
+    });
+    document.getElementById('ssCancel').addEventListener('click', function () { modal.close(); });
+
+    // Delete
+    var del = document.getElementById('ssDelModal');
+    document.querySelectorAll('[data-delete]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        document.getElementById('ssDelForm').action = button.dataset.url;
+        document.getElementById('ssDelName').textContent = button.dataset.name;
+        del.showModal();
+      });
+    });
+    document.getElementById('ssDelCancel').addEventListener('click', function () { del.close(); });
+
+    // backdrop par click se band
+    [modal, del].forEach(function (dialog) {
+      dialog.addEventListener('click', function (e) {
+        var r = dialog.getBoundingClientRect();
+        if (e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dialog.close();
+      });
+    });
+  })();
+</script>
+
+<div class="toasts" aria-live="polite"></div>
+<script src="/assets/js/app.js" defer></script>
+</body>
+</html>

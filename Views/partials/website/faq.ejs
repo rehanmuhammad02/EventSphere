@@ -1,0 +1,39 @@
+<%
+  var faqs = [
+    ['What is EventSphere?', 'EventSphere is one platform for organizers, exhibitors and attendees. Organizers create expos, sessions and booths, exhibitors apply and book stands, and attendees register, plan their day and carry one QR entry pass.'],
+    ['How does an exhibitor book a booth?', 'Create an exhibitor account, send your application and wait for approval. Once approved, choose a booth on the floor plan and pay online. Your booth, receipt and neighbours appear in your dashboard straight away.'],
+    ['How do attendees get their entry pass?', 'Register for an expo and complete your profile. Your personal QR pass is issued instantly and can be downloaded as a PDF, then scanned at the gate for quick check-in.'],
+    ['Can I save sessions and get reminders?', 'Yes. Register or bookmark any session from the expo hub. Saved sessions are counted on your dashboard and you get a reminder in your notification bell before they start, plus an alert if the schedule changes.'],
+    ['Can I talk to exhibitors before the expo?', 'Every exhibitor profile has a Message and Book appointment button. It opens a private chat, so you can ask about products or fix a meeting time.'],
+    ['Is online payment safe?', 'Booth payments run through Safepay checkout. We never see or store your card details, and every successful payment creates a receipt with your booth and entry details.'],
+    ['What can organizers see in reports?', 'The admin dashboard shows registrations, the most popular sessions, and booth traffic and inquiries, with one-click CSV downloads for sessions and booths.']
+  ];
+%>
+<section class="fq" id="faq" aria-labelledby="fqTitle">
+  <div class="fq__shell">
+    <div class="fq__side">
+      <span class="fq__pill"><i aria-hidden="true"></i>Frequently asked questions</span>
+      <h2 class="fq__title" id="fqTitle">Frequently asked <em>questions</em></h2>
+      <p>Everything you need to know about booths, passes, sessions and payments. Cannot find your answer? We are happy to help.</p>
+      <a class="fq__help" href="/contact">Ask our team <span aria-hidden="true">&rarr;</span></a>
+      <a class="fq__card" href="/guide">
+        <i aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3V4zM8 8h7M8 12h7"/></svg></i>
+        <span><b>Read the user guide</b><small>Step-by-step help for every role</small></span>
+        <em aria-hidden="true">&rarr;</em>
+      </a>
+    </div>
+    <div class="fq__list" data-faq>
+      <% faqs.forEach(function (f, i) { %>
+        <div class="fq-item<%= i === 0 ? ' is-open' : '' %>">
+          <h3>
+            <button class="fq-q" type="button" aria-expanded="<%= i === 0 ? 'true' : 'false' %>" aria-controls="fqa<%= i %>" id="fqq<%= i %>">
+              <span class="fq-n" aria-hidden="true"><%= (i + 1 < 10 ? '0' : '') + (i + 1) %></span><span class="fq-t"><%= f[0] %></span>
+              <i class="fq-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></i>
+            </button>
+          </h3>
+          <div class="fq-a" id="fqa<%= i %>" role="region" aria-labelledby="fqq<%= i %>"><div><p><%= f[1] %></p></div></div>
+        </div>
+      <% }); %>
+    </div>
+  </div>
+</section>

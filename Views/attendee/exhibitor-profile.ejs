@@ -1,0 +1,95 @@
+<%- include('../partials/header', { title: ex.name + ' · EventSphere', crumb: 'Expos' }) %>
+<link rel="stylesheet" href="/assets/css/attendee-dashboard.css" />
+<%
+  var d = function (x, o) { return new Date(x).toLocaleDateString('en-GB', Object.assign({ timeZone: 'UTC' }, o)); };
+  var today = new Date().toISOString().slice(0, 10);
+  var back = backEvent ? '/attendee/expos/' + backEvent + '?tab=exhibitors' : '/attendee/expos';
+%>
+<main class="page ad ax">
+
+  <a class="ax-back" href="<%= back %>">← Back to exhibitors</a>
+
+  <% if (flash) { %><div class="ax-alert ax-alert--<%= flash.kind %>" role="status"><%= flash.text %></div><% } %>
+
+  <header class="ax-hero ax-hero--profile">
+    <div class="ax-tile ax-tile--lg">
+      <% if (ex.logo) { %><img src="<%= ex.logo %>" alt="<%= ex.name %> logo" referrerpolicy="no-referrer" /><% } else { %><b><%= ex.name.charAt(0).toUpperCase() %></b><% } %>
+    </div>
+    <div class="ax-hero__txt">
+      <div class="ax-pills">
+        <% if (ex.category) { %><span class="ax-pill ax-pill--glass"><%= ex.category %></span><% } %>
+        <% if (ex.city) { %><span class="ax-pill ax-pill--glass"><%= ex.city %></span><% } %>
+        <% stands.slice(0, 3).forEach(function (s) { %><span class="ax-pill ax-pill--glass">Booth <%= s.number %></span><% }); %>
+      </div>
+      <h1><%= ex.name %></h1>
+      <% if (ex.tagline) { %><p class="ax-hero__desc"><%= ex.tagline %></p><% } %>
+    </div>
+    <div class="ax-hero__cta">
+      <a class="ax-btn ax-btn--white" href="/attendee/messages?to=<%= ex.id %>">Message</a>
+      <button class="ax-btn ax-btn--glass" type="button" data-open-appt>Book appointment</button>
+    </div>
+  </header>
+
+  <div class="ax-two">
+    <section class="ax-card ax-card--plain">
+      <h2 class="ax-h">About</h2>
+      <p class="ax-text"><%= ex.description || 'This exhibitor has not added a description yet.' %></p>
+
+      <% if (ex.products) { %>
+        <h2 class="ax-h">Products &amp; services</h2>
+        <p class="ax-text"><%= ex.products %></p>
+      <% } %>
+
+      <h2 class="ax-h">Where to find us</h2>
+      <% if (!stands.length) { %><p class="ax-text ax-muted">No booth has been confirmed yet.</p><% } %>
+      <div class="ax-stands">
+        <% stands.forEach(function (s) { %>
+          <div class="ax-stand">
+            <div class="ax-tile ax-tile--sm"><small>Booth</small><b><%= s.number %></b></div>
+            <div>
+              <strong><a href="/attendee/expos/<%= s.event.id %>?tab=floor"><%= s.event.title %></a></strong>
+              <span class="ax-sub"><%= s.zone %><%= s.size ? ' · ' + s.size : '' %> · <%= d(s.event.startDate, { day: '2-digit', month: 'short' }) %> – <%= d(s.event.endDate, { day: '2-digit', month: 'short', year: 'numeric' }) %></span>
+              <% if (s.products) { %><span class="ax-text ax-muted">Showcasing: <%= s.products %></span><% } %>
+              <% if (s.staff) { %><span class="ax-text ax-muted">Team: <%= s.staff %></span><% } %>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    </section>
+
+    <aside class="ax-card ax-card--plain ax-side">
+      <h2 class="ax-h">Contact</h2>
+      <dl class="ax-facts ax-facts--one">
+        <% if (ex.email) { %><div><dt>Email</dt><dd><a href="mailto:<%= ex.email %>"><%= ex.email %></a></dd></div><% } %>
+        <% if (ex.phone) { %><div><dt>Phone</dt><dd><a href="tel:<%= ex.phone %>"><%= ex.phone %></a></dd></div><% } %>
+        <% if (ex.website) { %><div><dt>Website</dt><dd><a href="<%= ex.website %>" target="_blank" rel="noopener noreferrer"><%= ex.website.replace(/^https?:\/\//i, '') %></a></dd></div><% } %>
+        <% if (ex.linkedin) { %><div><dt>LinkedIn</dt><dd><a href="<%= ex.linkedin %>" target="_blank" rel="noopener noreferrer">View profile</a></dd></div><% } %>
+        <% if (ex.address) { %><div><dt>Address</dt><dd><%= ex.address %></dd></div><% } %>
+        <% if (!ex.email && !ex.phone && !ex.website && !ex.linkedin && !ex.address) { %><div><dd class="ax-muted">Use Message to reach this exhibitor.</dd></div><% } %>
+      </dl>
+      <div class="ax-actions ax-actions--col">
+        <a class="ax-btn ax-btn--primary" href="/attendee/messages?to=<%= ex.id %>">Send a message</a>
+        <button class="ax-btn" type="button" data-open-appt>Book appointment</button>
+      </div>
+    </aside>
+  </div>
+
+  <dialog class="ax-modal" id="axAppt" aria-labelledby="axApptT">
+    <form method="POST" action="/attendee/exhibitors/<%= ex.id %>/appointment">
+      <input type="hidden" name="_csrf" value="<%= csrf %>" />
+      <h2 id="axApptT">Book an appointment</h2>
+      <p class="ax-muted">We send your request to <%= ex.name %> as a message. They can reply in your chat.</p>
+      <div class="ax-form">
+        <label>Date<input type="date" name="date" min="<%= today %>" required /></label>
+        <label>Time<input type="time" name="time" required /></label>
+        <label class="ax-form__full">Note (optional)<textarea name="note" rows="3" maxlength="500" placeholder="What would you like to discuss?"></textarea></label>
+      </div>
+      <div class="ax-actions ax-actions--end">
+        <button class="ax-btn" type="button" data-close-appt>Cancel</button>
+        <button class="ax-btn ax-btn--primary" type="submit">Send request</button>
+      </div>
+    </form>
+  </dialog>
+</main>
+<script src="/assets/js/attendee-explore.js" defer></script>
+<%- include('../partials/footer') %>

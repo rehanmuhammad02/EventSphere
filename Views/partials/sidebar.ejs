@@ -1,0 +1,220 @@
+<aside class="rail">
+  <div class="rail__head">
+    <%- include('../auth/logo') %>
+  </div>
+
+  <%
+    var me = (typeof user !== 'undefined' && user) ? user : null;
+    var active = typeof crumb !== 'undefined' ? crumb : 'Overview';
+    var myName = me ? (me.fullName || me.email) : 'Guest';
+    var myRole = me && me.role ? me.role.charAt(0).toUpperCase() + me.role.slice(1) : '';
+    var isExhibitor = !!(me && me.role === 'exhibitor');
+    var isAttendee = !!(me && me.role === 'attendee');
+    var lock = isExhibitor && typeof exhibitorApproved !== 'undefined' && exhibitorApproved === false;
+    var lockA = isAttendee && typeof attendeeLocked !== 'undefined' && attendeeLocked === true;
+    var anyLock = lock || lockA;
+  %>
+
+  <nav class="rail__scroll" aria-label="Main">
+    <% if (isExhibitor) { %>
+    <div class="navgroup">
+      <p class="navgroup__title">Monitor</p>
+      <a class="navlink" href="/exhibitor/dashboard" <%= active === 'Overview' ? 'aria-current=page' : '' %>>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        <span>Overview</span>
+      </a>
+    </div>
+
+    <div class="navgroup">
+      <p class="navgroup__title">Expo</p>
+      <a class="navlink<%= lock ? ' is-locked' : '' %>" href="<%= lock ? '#' : '/exhibitor/booths' %>"<%- lock ? ' data-locked="1" aria-disabled="true" title="Complete your profile to unlock"' : '' %> <%= active === 'Booths' ? 'aria-current=page' : '' %>>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Booths</span>
+      </a>
+      <a class="navlink<%= lock ? ' is-locked' : '' %>" href="<%= lock ? '#' : '/exhibitor/company' %>"<%- lock ? ' data-locked="1" aria-disabled="true" title="Complete your profile to unlock"' : '' %> <%= active === 'Company' ? 'aria-current=page' : '' %>>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>
+        <span>Company Profile</span>
+      </a>
+    </div>
+
+    <div class="navgroup">
+      <p class="navgroup__title">Engage</p>
+      <a class="navlink<%= lock ? ' is-locked' : '' %>" href="<%= lock ? '#' : '/exhibitor/messages' %>"<%- lock ? ' data-locked="1" aria-disabled="true" title="Complete your profile to unlock"' : '' %> <%= active === 'Messages' ? 'aria-current=page' : '' %>>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+        <span>Messages</span>
+      </a>
+      <a class="navlink<%= lock ? ' is-locked' : '' %>" href="<%= lock ? '#' : '/exhibitor/feedback' %>"<%- lock ? ' data-locked="1" aria-disabled="true" title="Complete your profile to unlock"' : '' %> <%= active === 'Feedback' ? 'aria-current=page' : '' %>>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9l-5 4V5a1 1 0 0 1 1-1z"/><path d="M8 9h8M8 12.5h5"/></svg>
+        <span>Feedback</span>
+      </a>
+    </div>
+
+    <div class="navgroup">
+      <p class="navgroup__title">Configure</p>
+      <a class="navlink<%= lock ? ' is-locked' : '' %>" href="<%= lock ? '#' : '/exhibitor/settings' %>"<%- lock ? ' data-locked="1" aria-disabled="true" title="Complete your profile to unlock"' : '' %> <%= active === 'Settings' ? 'aria-current=page' : '' %>>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 9 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/></svg>
+        <span>Settings</span>
+      </a>
+    </div>
+
+    <% } else if (isAttendee) { %>
+    <div class="navgroup">
+      <p class="navgroup__title">Monitor</p>
+      <a class="navlink" href="/attendee/dashboard" <%= active === 'Overview' ? 'aria-current=page' : '' %>>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        <span>Overview</span>
+      </a>
+    </div>
+
+    <div class="navgroup">
+      <p class="navgroup__title">Explore</p>
+      <a class="navlink<%= lockA ? ' is-locked' : '' %>" href="<%= lockA ? '#' : '/attendee/expos' %>"<%- lockA ? ' data-locked="1" aria-disabled="true" title="Complete your profile to unlock"' : '' %> <%= active === 'Expos' ? 'aria-current=page' : '' %>>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M8 2.5V6M16 2.5V6M8 14h3"/></svg>
+        <span>Expos</span>
+      </a>
+    </div>
+
+    <div class="navgroup">
+      <p class="navgroup__title">Engage</p>
+      <a class="navlink<%= lockA ? ' is-locked' : '' %>" href="<%= lockA ? '#' : '/attendee/messages' %>"<%- lockA ? ' data-locked="1" aria-disabled="true" title="Complete your profile to unlock"' : '' %> <%= active === 'Messages' ? 'aria-current=page' : '' %>>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+        <span>Messages</span>
+      </a>
+      <a class="navlink<%= lockA ? ' is-locked' : '' %>" href="<%= lockA ? '#' : '/attendee/feedback' %>"<%- lockA ? ' data-locked="1" aria-disabled="true" title="Complete your profile to unlock"' : '' %> <%= active === 'Feedback' ? 'aria-current=page' : '' %>>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9l-5 4V5a1 1 0 0 1 1-1z"/><path d="M8 9h8M8 12.5h5"/></svg>
+        <span>Feedback</span>
+      </a>
+    </div>
+
+    <div class="navgroup">
+      <p class="navgroup__title">Configure</p>
+      <a class="navlink<%= lockA ? ' is-locked' : '' %>" href="<%= lockA ? '#' : '/attendee/settings' %>"<%- lockA ? ' data-locked="1" aria-disabled="true" title="Complete your profile to unlock"' : '' %> <%= active === 'Settings' ? 'aria-current=page' : '' %>>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 9 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/></svg>
+        <span>Settings</span>
+      </a>
+    </div>
+
+    <% } else { %>
+
+    <div class="navgroup">
+      <p class="navgroup__title">Monitor</p>
+      <a class="navlink" href="/admin/dashboard" <%= active === 'Overview' ? 'aria-current=page' : '' %>>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        <span>Overview</span>
+      </a>
+    </div>
+
+    <div class="navgroup">
+      <p class="navgroup__title">People</p>
+      <a class="navlink" href="/admin/users" <%= active === 'Users' ? 'aria-current=page' : '' %>>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="3.2"/><path d="M22 20v-2a4 4 0 0 0-3-3.8"/><path d="M16 3.2A4 4 0 0 1 16 11"/></svg>
+        <span>Users</span>
+      </a>
+      <a class="navlink" href="/admin/exhibitors" <%= active === 'Exhibitors' ? 'aria-current=page' : '' %>>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>
+        <span>Exhibitors</span>
+      </a>
+      <a class="navlink" href="/admin/attendees" <%= active === 'Attendees' ? 'aria-current=page' : '' %>>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+        <span>Attendees</span>
+      </a>
+    </div>
+
+    <div class="navgroup">
+      <p class="navgroup__title">Expo</p>
+      <a class="navlink" href="/admin/events" <%= active === 'Events' ? 'aria-current=page' : '' %>>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+        <span>Events</span>
+      </a>
+      <a class="navlink" href="/admin/applications" <%= active === 'Applications' ? 'aria-current=page' : '' %>>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
+        <span>Applications</span>
+      </a>
+      <a class="navlink" href="/admin/booths" <%= active === 'Booths' ? 'aria-current=page' : '' %>>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Booths</span>
+      </a>
+      <a class="navlink" href="/admin/sessions" <%= active === 'Sessions' ? 'aria-current=page' : '' %>>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span>Sessions</span>
+      </a>
+    </div>
+
+      <div class="navgroup">
+      <p class="navgroup__title">Engage</p>
+      <a class="navlink" href="/admin/messages" <%= active === 'Messages' ? 'aria-current=page' : '' %>>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+        <span>Messages</span>
+      </a>
+      <a class="navlink" href="/admin/contact" <%= active === 'Contact' ? 'aria-current=page' : '' %>>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3.5 7.5 8.5 6 8.5-6"/></svg>
+        <span>Contact</span>
+      </a>
+      <a class="navlink" href="/admin/feedback" <%= active === 'Feedback' ? 'aria-current=page' : '' %>>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9l-5 4V5a1 1 0 0 1 1-1z"/><path d="M8 9h8M8 12.5h5"/></svg>
+        <span>Feedback</span>
+      </a>
+    </div>
+
+    <div class="navgroup">
+      <p class="navgroup__title">Configure</p>
+      <a class="navlink" href="/admin/settings" <%= active === 'Settings' ? 'aria-current=page' : '' %>>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 9 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/></svg>
+        <span>Settings</span>
+      </a>
+    </div>
+
+    <% } %>
+  </nav>
+
+  <div class="rail__foot">
+    <div class="userchip">
+      <% if (me && me.profileImage) { %>
+        <img class="avatar avatar--sm" src="<%= me.profileImage %>" referrerpolicy="no-referrer" width="26" height="26" alt="" style="object-fit:cover" />
+      <% } else { %>
+        <span class="avatar avatar--sm" aria-hidden="true" style="display:grid;place-items:center;font-weight:700"><%= myName.charAt(0).toUpperCase() %></span>
+      <% } %>
+      <span class="userchip__meta">
+        <span class="userchip__name"><%= myName %></span>
+        <span class="userchip__sub"><%= myRole %></span>
+      </span>
+    </div>
+  </div>
+</aside>
+
+<div class="railscrim" aria-hidden="true"></div>
+
+<% if (anyLock) { %>
+<style>
+  .navlink.is-locked{opacity:.55;cursor:not-allowed}
+  .navlink.is-locked::after{content:"";margin-left:auto;width:14px;height:14px;flex:none;background:currentColor;opacity:.7;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='10' width='16' height='11' rx='3'/%3E%3Cpath d='M8 10V7a4 4 0 018 0v3'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='10' width='16' height='11' rx='3'/%3E%3Cpath d='M8 10V7a4 4 0 018 0v3'/%3E%3C/svg%3E") center/contain no-repeat}
+  .app[data-rail="collapsed"] .navlink.is-locked::after{display:none}
+  .lock-toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);z-index:400;display:flex;align-items:center;gap:14px;width:max-content;max-width:min(92vw,500px);padding:12px 14px 12px 12px;border-radius:18px;color:#0f172a;font-size:.92rem;font-weight:650;line-height:1.35;background:#fff;border:1px solid rgba(109,74,255,.45);box-shadow:0 0 0 5px rgba(109,74,255,.2),0 24px 50px -12px rgba(15,23,42,.55);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+  .lock-toast.is-on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  .lock-toast__ico{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;color:#fff;background:linear-gradient(135deg,#00a6d6,#6d4aff)}
+  .lock-toast__ico svg{width:18px;height:18px}
+  .lock-toast a{flex:none;padding:9px 16px;border-radius:99px;color:#fff;text-decoration:none;font-size:.84rem;font-weight:750;white-space:nowrap;background:linear-gradient(135deg,#00a6d6,#6d4aff)}
+  @media (max-width:520px){.lock-toast{flex-wrap:wrap;bottom:18px}.lock-toast a{margin-left:50px}}
+</style>
+<script data-href="<%= lockA ? '/attendee/onboarding' : '/exhibitor/apply' %>">
+  (function () {
+    var goHref = (document.currentScript && document.currentScript.getAttribute('data-href')) || '/exhibitor/apply';
+    var t = null, timer = null;
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest ? e.target.closest('a[data-locked]') : null;
+      if (!a) return;
+      e.preventDefault();
+      if (!t) {
+        t = document.createElement('div');
+        t.className = 'lock-toast';
+        t.setAttribute('role', 'status');
+        t.innerHTML = '<span class="lock-toast__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></span><span>Complete your profile to unlock this page.</span><a href="' + goHref + '">Complete profile</a>';
+        document.body.appendChild(t);
+      }
+      t.classList.add('is-on');
+      clearTimeout(timer);
+      timer = setTimeout(function () { t.classList.remove('is-on'); }, 3600);
+    });
+  })();
+</script>
+<% } %>

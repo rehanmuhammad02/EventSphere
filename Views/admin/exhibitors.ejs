@@ -1,0 +1,103 @@
+<%- include('../partials/header') %>
+<%
+  var day = function (d) { var x = new Date(d); return d && !isNaN(x) ? x.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'; };
+  var token = typeof csrf !== 'undefined' ? csrf : (typeof csrfToken !== 'undefined' ? csrfToken : '');
+  var msg = { revoked: 'Exhibitor moved back to pending applications.' };
+  var err = { failed: 'Something went wrong. Please try again.' };
+  var nk = function (v) { return String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, ''); };
+  var seen = {};
+  var list = (exhibitors || []).filter(function (a) { var k = nk(a.companyName); if (!k) return true; if (seen[k]) return false; seen[k] = 1; return true; });
+  var uniq = function (key) { var s = {}; list.forEach(function (a) { if (a[key]) s[a[key]] = 1; }); return Object.keys(s).length; };
+%>
+<link rel="stylesheet" href="/assets/css/admin-exhibitors.css" />
+<link rel="stylesheet" href="/assets/css/exhibitor-dashboard.css" />
+
+<div class="main">
+  <main class="page exh">
+
+    <header class="exh-hero">
+      <span class="exh-blob exh-blob--a" aria-hidden="true"></span>
+      <span class="exh-blob exh-blob--b" aria-hidden="true"></span>
+      <div class="exh-hero__txt">
+        <h1>Approved exhibitors</h1>
+        <p>Verified companies approved to participate in events.</p>
+      </div>
+      <a href="/admin/applications?status=pending" class="exh-btn exh-btn--solid">Review pending applications</a>
+    </header>
+
+    <% if (done && msg[done]) { %><div class="exh-alert exh-alert--ok" role="status"><%= msg[done] %></div><% } %>
+    <% if (error && err[error]) { %><div class="exh-alert exh-alert--bad" role="alert"><%= err[error] %></div><% } %>
+
+    <section class="exh-kpis" aria-label="Summary">
+      <div class="exh-kpi"><span class="exh-kpi__bar c1"></span><span>Approved companies</span><b><%= list.length %></b></div>
+      <div class="exh-kpi"><span class="exh-kpi__bar c2"></span><span>Categories</span><b><%= uniq('category') %></b></div>
+      <div class="exh-kpi"><span class="exh-kpi__bar c4"></span><span>Events</span><b><%= uniq('eventTitle') %></b></div>
+    </section>
+
+    <form method="GET" action="/admin/exhibitors" class="exh-search">
+      <input type="text" name="q" value="<%= q %>" placeholder="Search company, category, city, or event..." aria-label="Search exhibitors" />
+      <button type="submit" class="exh-btn exh-btn--primary">Search</button>
+      <% if (q) { %><a href="/admin/exhibitors" class="exh-btn exh-btn--ghost">Clear</a><% } %>
+    </form>
+
+    <% if (!list.length) { %>
+      <div class="exh-panel"><p class="exh-empty">No approved exhibitors found yet. Approve an application to see it here.</p></div>
+    <% } else { %>
+      <div class="xc-grid">
+        <% list.forEach(function (a) { %>
+          <%- include('../partials/ex-card', { type: 'app', item: a, admin: true, adminKind: 'exhibitor', token: token }) %>
+        <% }); %>
+      </div>
+    <% } %>
+
+  </main>
+</div>
+
+<!-- Revoke Confirmation Modal -->
+<div class="exh-modal" id="revokeModal" role="dialog" aria-modal="true" aria-labelledby="rTitle">
+  <div class="exh-modal__box exh-modal__box--sm">
+    <div class="exh-modal__head"><h3 id="rTitle">Revoke exhibitor approval?</h3></div>
+    <p class="exh-modal__desc"><strong id="rCompany">This company</strong> will be removed from the approved exhibitors list and moved back to <strong>Pending</strong> applications.</p>
+    <form method="POST" id="revokeForm" class="exh-modal__actions">
+      <input type="hidden" name="_csrf" value="<%= token %>" />
+      <button type="button" class="exh-btn exh-btn--ghost" id="revokeCancel">Cancel</button>
+      <button type="submit" class="exh-btn exh-btn--danger">Yes, revoke</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    document.addEventListener('click', function (e) {
+      var o = e.target.closest ? e.target.closest('[data-xc-open]') : null;
+      if (o) {
+        var dlg = document.getElementById(o.getAttribute('data-xc-open'));
+        if (dlg && dlg.showModal) { dlg.showModal(); root.classList.add('xcm-lock'); dlg.scrollTop = 0; }
+        return;
+      }
+      var x = e.target.closest ? e.target.closest('[data-xc-close]') : null;
+      if (x) { var d = x.closest('dialog'); if (d) d.close(); return; }
+      if (e.target.classList && e.target.classList.contains('xcm')) e.target.close();
+    });
+    document.addEventListener('close', function (e) {
+      if (e.target.classList && e.target.classList.contains('xcm')) root.classList.remove('xcm-lock');
+    }, true);
+
+    var rModal = document.getElementById('revokeModal'), rForm = document.getElementById('revokeForm');
+    document.querySelectorAll('[data-revoke-url]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        rForm.action = btn.getAttribute('data-revoke-url');
+        document.getElementById('rCompany').textContent = btn.getAttribute('data-revoke-name');
+        rModal.classList.add('is-open');
+      });
+    });
+    document.getElementById('revokeCancel').addEventListener('click', function () { rModal.classList.remove('is-open'); });
+    rModal.addEventListener('click', function (e) { if (e.target === rModal) rModal.classList.remove('is-open'); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { rModal.classList.remove('is-open'); }
+    });
+  })();
+</script>
+
+<%- include('../partials/footer') %>

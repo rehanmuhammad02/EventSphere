@@ -1,0 +1,148 @@
+<%- include('../partials/header') %>
+<%
+  var day = function (d) { var x = new Date(d); return d && !isNaN(x) ? x.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'; };
+  var token = typeof csrf !== 'undefined' ? csrf : (typeof csrfToken !== 'undefined' ? csrfToken : '');
+  var tabs = [['all', 'All', 'c1'], ['pending', 'Pending', 'c3'], ['approved', 'Approved', 'c4'], ['rejected', 'Rejected', 'c5']];
+  var msg = { approved: 'Application approved.', rejected: 'Application rejected.', updated: 'Application updated.', deleted: 'Application deleted.' };
+  var err = { reason: 'Please write a reason before rejecting.', failed: 'Something went wrong. Please try again.' };
+  var nk = function (v) { return String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, ''); };
+  var rank = { approved: 3, pending: 2 };
+  var pick = {};
+  applications.forEach(function (a, i) {
+    if (a.status === 'rejected') return;
+    var k = nk(a.companyName);
+    if (!k) return;
+    if (pick[k] === undefined || (rank[a.status] || 0) > (rank[applications[pick[k]].status] || 0)) pick[k] = i;
+  });
+  var shownApps = applications.filter(function (a, i) { return a.status === 'rejected' || !nk(a.companyName) || pick[nk(a.companyName)] === i; });
+  var safeUrl = function (u) { return u && /^(https?:\/\/|\/)/i.test(String(u)); };
+%>
+<link rel="stylesheet" href="/assets/css/admin-applications.css" />
+<link rel="stylesheet" href="/assets/css/exhibitor-dashboard.css" />
+<div class="main">
+  <main class="page ap">
+
+    <header class="ap-hero">
+      <span class="ap-blob ap-blob--a" aria-hidden="true"></span>
+      <span class="ap-blob ap-blob--b" aria-hidden="true"></span>
+      <div class="ap-hero__txt">
+        <h1>Exhibitor applications</h1>
+        <p>Review company details, then approve or reject.</p>
+      </div>
+    </header>
+
+    <% if (done && msg[done]) { %><div class="ap-alert ap-alert--ok" role="status"><%= msg[done] %></div><% } %>
+    <% if (error && err[error]) { %><div class="ap-alert ap-alert--bad" role="alert"><%= err[error] %></div><% } %>
+
+    <% if (editing) { %>
+      <div class="ex">
+        <section class="ex-panel" id="edit">
+          <div class="ex-ph"><h2>Edit application: <%= editing.companyName %></h2></div>
+          <% if (formError) { %><div class="ex-alert ex-alert--bad"><%= formError %></div><% } %>
+          <form action="/admin/applications/<%= editing._id %>/edit" method="POST" enctype="multipart/form-data" class="ex-form">
+            <input type="hidden" name="_csrf" value="<%= token %>" />
+
+            <%- include('../partials/application-fields', { f: form, events: [], applied: {}, defaults: {} }) %>
+
+            <div class="ex-field ex-field--full ex-actions">
+              <button type="submit" class="ex-btn">Save changes</button>
+              <a class="ex-btn ex-btn--ghost" href="/admin/applications">Cancel</a>
+            </div>
+          </form>
+        </section>
+      </div>
+    <% } %>
+
+    <section class="ap-tabs" aria-label="Summary">
+      <% tabs.forEach(function (t) { %>
+        <div class="ap-tab">
+          <span class="ap-tab__bar <%= t[2] %>"></span>
+          <span class="ap-tab__l"><%= t[1] %></span>
+          <b><%= counts[t[0]] %></b>
+        </div>
+      <% }); %>
+    </section>
+
+    <nav class="apf" aria-label="Filter by status">
+      <% tabs.forEach(function (t) { %>
+        <a href="/admin/applications?status=<%= t[0] %>" class="apf__b<%= status === t[0] ? ' is-on' : '' %>" <%- status === t[0] ? 'aria-current="page"' : '' %>><%= t[1] %><i><%= counts[t[0]] %></i></a>
+      <% }); %>
+    </nav>
+
+    <% if (!shownApps.length) { %>
+      <div class="ap-emptybox"><p class="ap-empty">No applications here yet.</p></div>
+    <% } %>
+
+    <div class="xc-grid">
+    <% shownApps.forEach(function (a) { %>
+      <%- include('../partials/ex-card', { type: 'app', item: a, admin: true, token: token }) %>
+    <% }); %>
+    </div>
+
+  </main>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="ap-modal" id="delModal" role="dialog" aria-modal="true" aria-labelledby="delModalTitle">
+  <div class="ap-modal__box">
+    <h3 id="delModalTitle">Delete application?</h3>
+    <p>Are you sure you want to permanently delete <strong id="delCompanyName">this application</strong>? Uploaded logo and document will also be removed.</p>
+    <form method="POST" id="delForm" class="ap-modal__actions">
+      <input type="hidden" name="_csrf" value="<%= token %>" />
+      <button type="button" class="ap-modal__btn" id="delCancel">Cancel</button>
+      <button type="submit" class="ap-modal__btn ap-modal__btn--danger">Yes, delete</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var modal = document.getElementById('delModal');
+    var form = document.getElementById('delForm');
+    var nameEl = document.getElementById('delCompanyName');
+    var cancelBtn = document.getElementById('delCancel');
+
+    document.querySelectorAll('[data-del-url]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        form.action = btn.getAttribute('data-del-url');
+        nameEl.textContent = btn.getAttribute('data-del-name') || 'this application';
+        modal.classList.add('is-open');
+        cancelBtn.focus();
+      });
+    });
+
+    document.querySelectorAll('[data-rej-toggle]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var f = btn.closest('.xc').querySelector('.xc__rej');
+        if (!f) return;
+        f.classList.toggle('is-open');
+        if (f.classList.contains('is-open')) f.querySelector('input[name="reason"]').focus();
+      });
+    });
+
+    var root = document.documentElement;
+    document.addEventListener('click', function (e) {
+      var o = e.target.closest ? e.target.closest('[data-xc-open]') : null;
+      if (o) {
+        var dlg = document.getElementById(o.getAttribute('data-xc-open'));
+        if (dlg && dlg.showModal) { dlg.showModal(); root.classList.add('xcm-lock'); dlg.scrollTop = 0; }
+        return;
+      }
+      var x = e.target.closest ? e.target.closest('[data-xc-close]') : null;
+      if (x) { var d = x.closest('dialog'); if (d) d.close(); return; }
+      if (e.target.classList && e.target.classList.contains('xcm')) e.target.close();
+    });
+    document.addEventListener('close', function (e) {
+      if (e.target.classList && e.target.classList.contains('xcm')) root.classList.remove('xcm-lock');
+    }, true);
+
+    function closeModal() { modal.classList.remove('is-open'); }
+    cancelBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
+    });
+  })();
+</script>
+
+<%- include('../partials/footer') %>

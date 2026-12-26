@@ -1,0 +1,165 @@
+<%- include('../partials/website/top', { active: 'about' }) %>
+<%
+  var sty = function (v) { return v ? 'style="' + String(v).replace(/"/g, '&quot;') + '"' : ''; };
+  var st = (typeof stats !== 'undefined' && stats) ? stats : {};
+  var num = function (n) { n = n || 0; return { v: n, t: n > 0 ? '+' : '' }; };
+  var ico = function (d, w) { return '<svg class="ab-arr" viewBox="0 0 24 24" width="' + (w || 18) + '" height="' + (w || 18) + '" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
+  var UP = ico('<path d="M7 17L17 7"/><path d="M8.5 7H17v8.5"/>'), RIGHT = ico('<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>'), LEFT = ico('<path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/>');
+  var nv = function (n) { return Math.max(0, parseInt(n, 10) || 0); };
+  var cards = [
+    { k: 'Our vision', t: 'One platform for every expo', d: 'Replace spreadsheets, chat groups and paper passes with a single connected system.', img: '/assets/img/expo12.jpg', h: 265 },
+    { k: 'Our values', t: 'Simple, secure, transparent', d: 'Role-based access, clear booth status and honest reporting for every user.', img: '/assets/img/expo13.jpg', h: 200 },
+    { k: 'Our mission', t: 'Less chaos, more business', d: 'Help organizers run smoother events and exhibitors meet the right visitors.', img: '/assets/img/expo14.jpg', h: 330 },
+    { k: 'Our promise', t: 'Built for the whole journey', d: 'From the first application to the final report, every step stays in sync.', img: '/assets/img/expo15.jpg', h: 28 }
+  ];
+  var bg = function (src, h) { return "background:linear-gradient(180deg,rgba(11,26,61,.15),rgba(11,26,61,.78)),url('" + src + "') center/cover no-repeat,linear-gradient(160deg,hsl(" + h + " 75% 50%),hsl(" + ((h + 50) % 360) + " 70% 24%))"; };
+  var pic = function (src, h) { return "background:url('" + src + "') center/cover no-repeat,linear-gradient(160deg,hsl(" + h + " 75% 52%),hsl(" + ((h + 50) % 360) + " 70% 28%))"; };
+%>
+<main id="main">
+  
+  <section class="abh">
+    <div class="abh__panel">
+      <div class="abh__copy">
+        <h1>Modern expos without <span class="abh__hl">manual<svg viewBox="0 0 220 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9 C 50 2, 120 2, 218 8"/></svg></span> chaos.</h1>
+        <p>EventSphere Management is an expo and trade-show system that connects organizers, exhibitors and attendees.</p>
+        <div class="abh__btns"><a class="abh__btn abh__btn--solid" href="/auth/register">Get started</a><a class="abh__btn abh__btn--line" href="/work">Explore expos</a></div>
+      </div>
+      <div class="abh__media">
+        <div class="abh__photo" <%- sty(pic('/assets/img/expo11.jpg', 265)) %> role="img" aria-label="Visitors at an expo"></div>
+        <div class="abh__float" aria-hidden="true">
+          <div class="abh__fl-top"><span>Live registrations</span><span>All expos &#9662;</span></div>
+          <strong><%= nv(st.attendees) %></strong>
+          <div class="abh__chart">
+            <svg viewBox="0 0 200 64" preserveAspectRatio="none"><path d="M0 50 C 22 48, 30 34, 52 38 S 88 58, 110 34 S 150 4, 170 18 S 192 30, 200 12" fill="none" stroke="#111827" stroke-width="2.2" stroke-linecap="round"/></svg>
+            <i class="abh__dot"></i><b class="abh__tip">Today</b>
+          </div>
+        </div>
+      </div>
+
+      <div class="abh__stats">
+        <article class="abt abt--dark">
+          <div class="abt__avs" aria-hidden="true"><i>AD</i><i>EX</i><i>AT</i><i>+</i></div>
+          <div>
+            <div class="abt__n"><b data-count="<%= nv(st.attendees) %>"><%= nv(st.attendees) %></b><% if (nv(st.attendees) > 0) { %><i>+</i><% } %></div>
+            <p>Attendees registered with a personal QR entry pass.</p>
+          </div>
+        </article>
+        <article class="abt abt--soft">
+          <div class="abt__n"><b data-count="<%= nv(st.exhibitors) %>"><%= nv(st.exhibitors) %></b><% if (nv(st.exhibitors) > 0) { %><i>+</i><% } %></div>
+          <h3>Exhibitors</h3>
+        </article>
+        <article class="abt abt--grad">
+          <div class="abt__top">
+            <svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><circle cx="16" cy="11" r="6.5"/><circle cx="10.5" cy="19.5" r="6.5"/><circle cx="21.5" cy="19.5" r="6.5"/></svg>
+            <a href="/work" aria-label="Browse expos"><%- UP %></a>
+          </div>
+          <div class="abt__n"><b data-count="<%= nv(st.events) %>"><%= nv(st.events) %></b><% if (nv(st.events) > 0) { %><i>+</i><% } %></div>
+          <p>Expos created and managed on the platform.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="ab ab-story" aria-labelledby="abStoryTitle" data-abslider>
+    <div class="ab__in ab-story__grid">
+      <div class="ab-story__text">
+        <div class="ab-steps" aria-hidden="true"><b data-abstep>01</b><i><u data-abbar></u></i><span>02</span><span>03</span><span>04</span></div>
+        <p class="ab-story__lead">We create intuitive and connected experiences that make every expo easier for organizers, exhibitors and visitors.</p>
+        <div class="ab-story__bottom">
+          <span class="ab-tag">/About</span>
+          <h2 id="abStoryTitle">Empowering every expo from day one</h2>
+          <a class="ab-pill" href="/auth/register"><span>Start today</span><i aria-hidden="true"><%- RIGHT %></i></a>
+        </div>
+      </div>
+      <div class="ab-story__rail">
+        <div class="ab-track" data-abtrack tabindex="0" aria-label="Our vision, values, mission and promise">
+          <% cards.forEach(function (c, i) { %>
+          <article class="ab-card" <%- sty(bg(c.img, c.h)) %>>
+            <header><span><%= c.k %></span></header>
+            <div class="ab-card__body"><h3><%= c.t %></h3><p><%= c.d %></p></div>
+            <a class="ab-card__more" href="/services"><span>Learn more</span><i aria-hidden="true"><%- RIGHT %></i></a>
+            <em aria-hidden="true">0<%= i + 1 %></em>
+          </article>
+          <% }); %>
+        </div>
+        <div class="ab-arrows"><button type="button" aria-label="Previous" data-abprev><%- LEFT %></button><button type="button" class="is-dark" aria-label="Next" data-abnext><%- RIGHT %></button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ab ab-mission" aria-labelledby="abMissionTitle">
+    <div class="ab__in">
+      <div class="ab-panel">
+        <span class="ab-tag">/Features</span>
+        <h2 class="ab-statement" id="abMissionTitle">EventSphere is one platform for organizers, exhibitors and attendees. <span>It replaces manual booth lists, scattered chats and paper passes with live floor plans, automated reservations and instant messaging.</span></h2>
+        <div class="ab-media">
+          <a class="ab-media__img" href="/services" <%- sty(pic('/assets/img/expo16.jpg', 265)) %> aria-label="See the platform modules">
+            <span class="ab-chip">&ldquo;Everything in one place&rdquo;</span>
+            <span class="ab-round" aria-hidden="true"><%- UP %></span>
+          </a>
+          <div class="ab-insight">
+            <div class="ab-insight__top"><span>Platform</span><span>Insights</span></div>
+            <strong>Real-time</strong>
+            <div class="ab-wave" aria-hidden="true"><% for (var w = 0; w < 26; w++) { %><i <%- sty("--h:" + (20 + ((w * 37) % 80)) + "%;--d:" + ((w % 9) * 0.12) + "s") %>></i><% } %></div>
+            <div class="ab-insight__bot"><p>Booth status, sessions and messages update instantly for everyone.</p><img src="/assets/img/eventsphere-mark.svg" alt="" width="40" height="40" /></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ab ab-about" aria-labelledby="abAboutTitle">
+    <div class="ab__in">
+      <div class="ab-panel ab-panel--flat">
+        <div class="ab-about__head">
+          <span class="ab-tag">About EventSphere</span>
+          <h2 class="ab-statement ab-statement--sm" id="abAboutTitle">Our goal is simple: help every expo run smoothly, <span>from the first booth application to the last session of the day.</span></h2>
+        </div>
+        <div class="ab-grid3">
+          <article class="ab-box ab-box--text">
+            <span class="ab-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span>
+            <p>Explore expos, reserve booths and plan your day with tools designed for every role. Each expo includes a live floor plan, a session schedule and a personal QR pass.</p>
+            <ul class="ab-meta"><li>Live floor plan</li><li>QR entry pass</li><li>Instant chat</li></ul>
+            <div class="ab-cta"><a class="ab-btn" href="/contact">Contact us</a><a class="ab-round ab-round--dark" href="/work" aria-label="Browse expos"><%- UP %></a></div>
+          </article>
+          <article class="ab-box ab-box--img" <%- sty(pic('/assets/img/expo17.jpg', 200)) %>><span>Expo floor</span></article>
+          <article class="ab-box ab-box--stack">
+            <div class="ab-stack" aria-hidden="true">
+              <i <%- sty(pic('/assets/img/expo18.jpg', 12)) %>></i><i <%- sty(pic('/assets/img/expo19.jpg', 330)) %>></i><i <%- sty(pic('/assets/img/expo20.jpg', 160)) %>></i>
+            </div>
+            <p>Stories and moments from organizers, exhibitors and visitors across every expo.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ab ab-why" aria-labelledby="abWhyTitle">
+    <div class="ab__in">
+      <div class="ab-panel ab-panel--flat">
+        <span class="ab-tag">Why choose us</span>
+        <div class="ab-why__head">
+          <h2 id="abWhyTitle">Why organizers choose EventSphere</h2>
+          <p>Every expo we power is built on trust, security and a clear view of what is happening on the floor.</p>
+        </div>
+        <div class="ab-why__grid">
+          <article class="ab-box ab-box--map"><div class="ab-map" aria-hidden="true"></div><h3>Role-based access</h3><p>Admins, exhibitors and attendees each get their own dashboard and only the tools they need.</p></article>
+          <div class="ab-col">
+            <article class="ab-box"><h3>Secure by design</h3><p>Hashed passwords, verified accounts and protected forms keep your data safe.</p></article>
+            <article class="ab-box"><h3>Everyone in one place</h3><div class="ab-avs" aria-hidden="true"><i>AD</i><i>EX</i><i>AT</i></div><p>Organizers, exhibitors and attendees talk to each other without leaving the platform.</p></article>
+          </div>
+          <a class="ab-box ab-box--photo" href="/work" <%- sty(bg('/assets/img/expo21.jpg', 290)) %>><span>See live expos on the platform.</span><span class="ab-round" aria-hidden="true"><%- UP %></span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="band__in">
+      <h2>Want to see it in action?</h2>
+      <p>Browse live expos or get in touch with the team.</p>
+      <div class="ph__btns"><a class="hx-btn hx-btn--primary" href="/work">Explore expos</a><a class="hx-btn hx-btn--ghost" href="/contact">Contact us</a></div>
+    </div>
+  </section>
+</main>
+<%- include('../partials/website/bottom') %>

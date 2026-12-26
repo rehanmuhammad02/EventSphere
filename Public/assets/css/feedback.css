@@ -1,0 +1,102 @@
+/* File: Public/assets/css/feedback.css - Feedback pages (admin, exhibitor, attendee), premium theme.
+   Theme: <html data-theme="dark|light">. Admin cards ke liye cards.css bhi link hoti hai. */
+html{--fb-ink:#0f172a;--fb-mute:#64748b;--fb-line:#e2e8f0;--fb-card:#fff;--fb-soft:#f1f5f9;--fb-pop:#fff;--fb-shadow:0 10px 30px rgba(15,23,42,.07);
+  --fb-ok:#15803d;--fb-warn:#b45309;--fb-bad:#b91c1c;--fb-info:#0284c7}
+html[data-theme="dark"]{--fb-ink:#e8edf7;--fb-mute:#93a0bb;--fb-line:#232c42;--fb-card:#121a2e;--fb-soft:#18223a;--fb-pop:#141d33;--fb-shadow:0 10px 30px rgba(0,0,0,.35);
+  --fb-ok:#34d399;--fb-warn:#fbbf24;--fb-bad:#f87171;--fb-info:#38bdf8}
+.fb{display:flex;flex-direction:column;gap:20px;color:var(--fb-ink)}
+.fb *{box-sizing:border-box}
+.fb h1,.fb h2,.fb p,.fb dl,.fb dd{margin:0}
+.fb-muted{color:var(--fb-mute);font-size:.88rem}
+.fb-empty{padding:18px 0}
+
+/* hero (Users page jaisa) */
+.fb-head{position:relative;overflow:hidden;border-radius:24px;padding:28px 32px;background:linear-gradient(120deg,#0b1a3d 0%,#2b1b7a 55%,#7a1fa2 100%);color:#f4f7fb}
+.fb-head::before,.fb-head::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.fb-head::before{width:300px;height:300px;right:-80px;top:-120px;background:radial-gradient(circle at 30% 30%,#ffb703,#ef476f 70%);opacity:.5}
+.fb-head::after{width:240px;height:240px;left:38%;bottom:-150px;background:radial-gradient(circle at 40% 40%,#06d6a0,#118ab2 70%);opacity:.36}
+.fb-head>*{position:relative;z-index:1}
+.fb-head h1{font-size:clamp(1.5rem,2.4vw,2rem);font-weight:700;letter-spacing:-.02em;color:#fff}
+.fb-head p{margin-top:8px;color:rgba(244,247,251,.8);font-size:.92rem;max-width:60ch}
+
+.fb-alert{padding:13px 18px;border-radius:14px;font-size:.9rem;border:1px solid var(--fb-line);background:var(--fb-card)}
+.fb-alert--ok{color:var(--fb-ok);background:color-mix(in srgb,var(--fb-ok) 11%,transparent);border-color:color-mix(in srgb,var(--fb-ok) 40%,transparent)}
+.fb-alert--bad{color:var(--fb-bad);background:color-mix(in srgb,var(--fb-bad) 11%,transparent);border-color:color-mix(in srgb,var(--fb-bad) 40%,transparent)}
+
+.fb-panel{border:1px solid var(--fb-line);border-radius:22px;background:var(--fb-card);padding:24px;box-shadow:var(--fb-shadow)}
+.fb-title{font-size:1.05rem;font-weight:700;margin-bottom:14px}
+
+.fb-form{display:flex;flex-direction:column;gap:16px}
+.fb-field{display:flex;flex-direction:column;gap:6px;font-size:.85rem}
+.fb-label{font-size:.8rem;color:var(--fb-mute)}
+.fb input[type=text],.fb textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--fb-line);background:var(--fb-soft);color:var(--fb-ink);font:inherit;resize:vertical;transition:border-color .15s,box-shadow .15s}
+.fb input[type=text]:focus,.fb textarea:focus{outline:none;border-color:#6d4aff;box-shadow:0 0 0 3px rgba(109,74,255,.2)}
+.fb-choice{display:flex;gap:10px;flex-wrap:wrap}
+.fb-choice label{cursor:pointer}
+.fb-choice input{position:absolute;opacity:0;pointer-events:none}
+.fb-choice span{display:inline-block;padding:9px 18px;border-radius:99px;border:1px solid var(--fb-line);background:var(--fb-soft);font-size:.88rem;color:var(--fb-mute);transition:all .15s}
+.fb-choice label:hover span{color:var(--fb-ink)}
+.fb-choice input:checked + span{background:linear-gradient(135deg,#00a6d6,#6d4aff);border-color:transparent;color:#fff;font-weight:700;box-shadow:0 8px 18px -10px rgba(109,74,255,.8)}
+.fb-choice input:focus-visible + span{outline:2px solid #a78bfa;outline-offset:2px}
+
+.fb-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fb-actions form{margin:0}
+.fb-actions--foot{margin-top:0}
+.fb-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 20px;border:1px solid transparent;border-radius:12px;background:linear-gradient(135deg,#00a6d6,#6d4aff);color:#fff;font-weight:750;font-size:.88rem;cursor:pointer;font-family:inherit;box-shadow:0 8px 20px -10px rgba(109,74,255,.7);transition:transform .15s,filter .15s}
+.fb-btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.fb-btn--ok{background:linear-gradient(120deg,#059669,#0ea5a4 55%,#2563eb);box-shadow:0 8px 20px -8px rgba(5,150,105,.7)}
+.fb-btn--danger{background:linear-gradient(120deg,#dc2626,#e11d48);box-shadow:0 8px 20px -8px rgba(220,38,38,.7)}
+.fb-btn--ghost{background:var(--fb-soft);color:var(--fb-ink);border-color:var(--fb-line);box-shadow:none}
+.fb-btn--ghost:hover{filter:none;background:var(--fb-card)}
+.fb-btn--soft-danger{background:color-mix(in srgb,var(--fb-bad) 10%,transparent);color:var(--fb-bad);border-color:color-mix(in srgb,var(--fb-bad) 38%,transparent);box-shadow:none}
+.fb-btn--soft-danger:hover{filter:none;background:var(--fb-bad);color:#fff}
+.fb button:focus-visible,.fb summary:focus-visible,.fb a:focus-visible,.fb textarea:focus-visible,.fb input:focus-visible{outline:2px solid #a78bfa;outline-offset:2px}
+
+.fb-type,.fb-badge{padding:4px 12px;border-radius:99px;font-size:.76rem;font-weight:700;text-transform:capitalize;white-space:nowrap;border:1px solid transparent}
+.fb-type--suggestion{color:var(--fb-info);background:color-mix(in srgb,var(--fb-info) 15%,transparent);border-color:color-mix(in srgb,var(--fb-info) 40%,transparent)}
+.fb-type--issue{color:var(--fb-bad);background:color-mix(in srgb,var(--fb-bad) 14%,transparent);border-color:color-mix(in srgb,var(--fb-bad) 40%,transparent)}
+.fb-badge--open{color:var(--fb-warn);background:color-mix(in srgb,var(--fb-warn) 16%,transparent);border-color:color-mix(in srgb,var(--fb-warn) 45%,transparent)}
+.fb-badge--resolved{color:var(--fb-ok);background:color-mix(in srgb,var(--fb-ok) 15%,transparent);border-color:color-mix(in srgb,var(--fb-ok) 45%,transparent)}
+
+/* exhibitor / attendee: apni feedback list */
+.fb-list{display:flex;flex-direction:column;gap:16px}
+.fb-mine{position:relative;overflow:hidden;padding:20px 20px 18px;border:1px solid var(--fb-line);border-radius:20px;background:var(--fb-card);box-shadow:var(--fb-shadow);display:flex;flex-direction:column;gap:10px}
+.fb-mine::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#00a6d6,#6d4aff 60%,#c026d3)}
+.fb-mine__top{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.fb-mine__top .fb-badge{margin-left:auto}
+.fb-message{font-size:.92rem;line-height:1.6;word-break:break-word;white-space:pre-line}
+.fb-reply{margin-top:6px;padding:14px 16px;border-radius:14px;border:1px solid color-mix(in srgb,var(--fb-ok) 40%,transparent);background:color-mix(in srgb,var(--fb-ok) 10%,transparent)}
+.fb-reply p{margin-top:4px;font-size:.9rem;line-height:1.5;white-space:pre-line;word-break:break-word}
+
+/* admin: status KPI tabs + filter pills */
+.fb-tabs{display:flex;gap:10px;flex-wrap:wrap}
+.fb-tabs a{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:99px;border:1px solid var(--fb-line);background:var(--fb-card);color:var(--fb-mute);text-decoration:none;font-size:.88rem;font-weight:600;transition:all .15s}
+.fb-tabs a span{font-size:.75rem;padding:1px 9px;border-radius:99px;background:var(--fb-soft)}
+.fb-tabs a:hover{color:var(--fb-ink);border-color:#6d4aff}
+.fb-tabs a.is-active{color:#fff;background:linear-gradient(135deg,#00a6d6,#6d4aff);border-color:transparent;box-shadow:0 8px 18px -10px rgba(109,74,255,.8)}
+.fb-tabs a.is-active span{background:rgba(255,255,255,.22)}
+.fb-tabs--sub a{padding:6px 14px;font-size:.82rem;font-weight:550}
+.fb-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.fb-kpi{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:2px;padding:18px 20px 18px 24px;border:1px solid var(--fb-line);border-radius:18px;background:var(--fb-card);color:var(--fb-mute);text-decoration:none;font-size:.82rem;transition:transform .18s,border-color .18s}
+.fb-kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(180deg,#00a6d6,#6d4aff)}
+.fb-kpi--warn::before{background:linear-gradient(180deg,#f59e0b,#ef4444)}
+.fb-kpi--ok::before{background:linear-gradient(180deg,#10b981,#0d9488)}
+.fb-kpi b{font-size:1.8rem;font-weight:750;letter-spacing:-.02em;line-height:1.1;color:var(--fb-ink);font-variant-numeric:tabular-nums}
+.fb-kpi:hover{transform:translateY(-2px);border-color:#6d4aff}
+.fb-kpi.is-active{border-color:transparent;box-shadow:0 0 0 2px #6d4aff,0 12px 26px -12px rgba(109,74,255,.5);color:var(--fb-ink);font-weight:700}
+.fb-filters{display:flex;flex-direction:column;gap:8px}
+
+/* admin card ke andar (cards.css ke saath) */
+.fb-more__body{display:grid;gap:14px;padding-top:4px}
+.fb-more__body .fb-message{padding:14px 16px;border-radius:14px;background:var(--fb-card);border:1px solid var(--fb-line)}
+.fb-reply-form{display:flex;flex-direction:column;gap:12px}
+
+/* delete modal */
+.fb-modal{margin:auto;width:min(440px,calc(100% - 32px));padding:28px;border-radius:24px;border:1px solid var(--fb-line);background:var(--fb-pop);color:var(--fb-ink);box-shadow:0 28px 64px -18px rgba(0,0,0,.55)}
+.fb-modal::backdrop{background:rgba(5,8,20,.6);backdrop-filter:blur(3px)}
+.fb-modal__title{margin:0 0 10px;font-size:1.25rem;font-weight:700}
+.fb-modal__note{margin:0 0 20px;font-size:.92rem;line-height:1.55;color:var(--fb-mute);word-break:break-word}
+.fb-modal form{margin:0}
+.fb-modal__actions{display:flex;justify-content:flex-end;gap:10px}
+
+@media (max-width:700px){.fb-kpis{grid-template-columns:1fr}.fb-head{padding:22px 20px}}

@@ -1,0 +1,138 @@
+<%- include('../partials/header', { title: 'Receipt · EventSphere', crumb: 'Booths' }) %>
+<%
+  var paid = pay.status === 'paid';
+  var d = function (v) { var x = new Date(v); return v && !isNaN(x) ? x : null; };
+  var fdate = function (v, o) { var x = d(v); return x ? x.toLocaleDateString('en-GB', Object.assign({ timeZone: 'UTC' }, o || { day: '2-digit', month: 'short', year: 'numeric' })) : ''; };
+  var ftime = function (v) { var x = d(v); return x ? x.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'; };
+  var amt = function (n, c) { return (c === 'PKR' ? 'PKR ' : '$') + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  var num = pay.boothLabel || booth.boothNumber || booth.number || booth.boothNo || '—';
+  var evTitle = event.title || event.name || 'Your Expo';
+  var evTag = event.tagline || event.subtitle || event.category || '';
+  var s0 = d(event.startDate), e0 = d(event.endDate);
+  var range = s0 ? (e0 ? fdate(s0, { day: '2-digit', month: 'short' }) + ' – ' + fdate(e0, { day: '2-digit', month: 'short', year: 'numeric' }) : fdate(s0)) : '';
+  var place = event.venue || event.location || event.city || '';
+  var year = s0 ? s0.getUTCFullYear() : new Date().getFullYear();
+  var pal = ['#00a6d6', '#6d4aff', '#e11d8f', '#f59e0b', '#10b981', '#ef4444']; var ci = 0;
+  var bg = event.image || event.banner || event.coverImage || event.poster || event.thumbnail || '';
+  var who = payer.companyName || booth.companyName || payer.fullName || payer.name || payer.email || '—';
+  var qrText = ['EVENTSPHERE', pay.receiptNo || pay.orderId, pay.orderId, num, evTitle, amt(pay.amount, pay.currency)].join('|');
+  var fileBase = 'EventSphere-Receipt-' + (pay.receiptNo || pay.orderId);
+%>
+<link rel="preconnect" href="https://googleapis.com" />
+<link href="https://googleapis.com" rel="stylesheet" />
+<link rel="stylesheet" href="/assets/css/payment-receipt.css" />
+
+<main class="page rc">
+  <div class="rc-layout">
+
+    <section class="rc-stage" aria-label="Payment receipt">
+      <article class="rc-ticket" id="rcTicket" data-qr="<%= qrText %>" data-base="<%= fileBase %>">
+        <div class="rc-t__top">
+          <div class="rc-t__brand"><span class="rc-t__logo">ES</span><b>EventSphere</b></div>
+          <span class="rc-t__year"><%= year %></span>
+        </div>
+        <p class="rc-t__pres">EventSphere presents</p>
+        <h1 class="rc-t__title" aria-label="<%= evTitle %>"><% evTitle.split('').forEach(function (ch) { if (ch === ' ') { %> <% } else { %><span style="--c:<%= pal[ci++ % pal.length] %>;color:var(--c, inherit)"><%= ch %></span><% } }); %></h1>
+        <% if (evTag) { %><p class="rc-t__tag"><%= evTag %></p><% } %>
+
+        <div class="rc-t__ribbon rc-t__ribbon--<%= paid ? 'ok' : 'wait' %>"><span><%= paid ? 'Payment Receipt' : 'Payment ' + pay.status %></span></div>
+
+        <div class="rc-t__chips">
+          <% if (range) { %><span class="rc-t__chip">📅 <%= range %></span><% } %>
+          <% if (place) { %><span class="rc-t__chip">📍 <%= place %></span><% } %>
+        </div>
+
+        <div class="rc-t__art"<% if (bg) { %> style="background-image:linear-gradient(180deg,rgba(11,26,61,.35),rgba(11,26,61,.82)),url('<%= bg %>')"<% } %>>
+          <span class="rc-t__artlabel">Your booth</span>
+          <b class="rc-t__booth"><%= num %></b>
+          <div class="rc-t__artmeta">
+            <span><%= booth.size || '—' %></span>
+            <span><%= booth.zone || 'Standard' %> zone</span>
+          </div>
+          <div class="rc-t__amount"><%= amt(pay.amount, pay.currency) %></div>
+        </div>
+
+        <div class="rc-t__rows">
+          <div><span>Exhibitor</span><b><%= who %></b></div>
+          <div class="rc-t__right"><span>Paid on</span><b><%= ftime(pay.paidAt) %></b></div>
+        </div>
+
+        <div class="rc-t__cut"><i></i><hr /><i></i></div>
+
+        <div class="rc-t__id">
+          <div>
+            <span>Receipt no.</span>
+            <b class="rc-t__code"><%= pay.receiptNo || pay.orderId %></b>
+            <small>Order <%= pay.orderId %><br />Safepay · <%= pay.currency %></small>
+          </div>
+          <div class="rc-t__qr" id="rcQr" aria-label="Receipt QR code"></div>
+        </div>
+
+        <div class="rc-t__foot"><span>EventSphere Management</span><b><%= paid ? 'PAID' : String(pay.status).toUpperCase() %></b></div>
+      </article>
+    </section>
+
+    <aside class="rc-side">
+      <div class="rc-card">
+        <h2><%= paid ? 'Payment successful' : 'Payment ' + pay.status %></h2>
+        <p>Receipt <b class="rc-mono"><%= pay.receiptNo || pay.orderId %></b></p>
+        <% if (paid) { %><p class="rc-ok">Your booth <b><%= num %></b> is reserved. The organizer will approve and allocate it shortly.</p><% } %>
+        <div class="rc-btns">
+          <button class="rc-btn" type="button" id="rcPdf">⬇ Download PDF</button>
+          <button class="rc-btn rc-btn--ghost" type="button" id="rcPng">🖼 Download image</button>
+          <a class="rc-btn rc-btn--ghost" href="/exhibitor/booths">Go to my booths</a>
+        </div>
+        <p class="rc-msg" id="rcMsg" role="status" hidden></p>
+      </div>
+      <div class="rc-card">
+        <h3>Good to know</h3>
+        <ul>
+          <li>Keep this receipt. It is your proof of payment.</li>
+          <li>Your exhibitor pass code appears on the Booths page once the booth is allocated.</li>
+          <li>Need a refund or change? Contact the organizer with your receipt number.</li>
+        </ul>
+        <% if (pay.needsRefund) { %><p class="rc-warn">Your payment arrived after the hold expired and the booth was taken. The organizer will contact you about a refund.</p><% } %>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<script src="https://cloudflare.com"></script>
+<script src="https://cloudflare.com"></script>
+<script src="https://cloudflare.com"></script>
+<script>
+  (function () {
+    var ticket = document.getElementById('rcTicket'), msg = document.getElementById('rcMsg');
+    var base = ticket.dataset.base || 'EventSphere-Receipt';
+
+    // QR code
+    var qr = document.getElementById('rcQr');
+    try { new QRCode(qr, { text: ticket.dataset.qr, width: 96, height: 96, correctLevel: QRCode.CorrectLevel.M }); }
+    catch (e) { qr.style.display = 'none'; }
+
+    function say(t) { msg.hidden = !t; msg.textContent = t || ''; }
+    function snap() {
+      var ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+      return ready.then(function () {
+        return html2canvas(ticket, { scale: 2, backgroundColor: null, useCORS: true, logging: false });
+      });
+    }
+    function save(url, name) { var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+
+    document.getElementById('rcPng').addEventListener('click', function () {
+      say('Preparing image…');
+      snap().then(function (c) { save(c.toDataURL('image/png'), base + '.png'); say('Image downloaded.'); })
+        .catch(function () { say('Could not create the image. Please try again.'); });
+    });
+    document.getElementById('rcPdf').addEventListener('click', function () {
+      say('Preparing PDF…');
+      snap().then(function (c) {
+        var w = c.width / 2, h = c.height / 2, margin = 24;
+        var pdf = new window.jspdf.jsPDF({ orientation: 'p', unit: 'px', format: [w + margin * 2, h + margin * 2] });
+        pdf.addImage(c.toDataURL('image/png'), 'PNG', margin, margin, w, h);
+        pdf.save(base + '.pdf'); say('PDF downloaded.');
+      }).catch(function () { say('Could not create the PDF. Please try again.'); });
+    });
+  })();
+</script>
+<%- include('../partials/footer') %>

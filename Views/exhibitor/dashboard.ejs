@@ -1,0 +1,184 @@
+<%- include('../partials/header') %>
+<%
+  var apps = (typeof applications !== 'undefined' && applications) ? applications : [];
+  var booths = (typeof myBooths !== 'undefined' && myBooths) ? myBooths : [];
+  var wasSent = (typeof sent !== 'undefined') && sent;
+  var day = function (d) { var x = new Date(d); return d && !isNaN(x) ? x.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'; };
+  var todayLabel = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  var firstName = (typeof user !== 'undefined' && user && user.fullName) ? String(user.fullName).split(' ')[0] : '';
+
+  var hasApproved = apps.some(function (a) { return a.status === 'approved'; });
+  var hasPending = apps.some(function (a) { return a.status === 'pending'; });
+  var hasRejected = apps.some(function (a) { return a.status === 'rejected'; });
+  var state = !apps.length ? 'none' : hasApproved ? 'approved' : hasPending ? 'pending' : hasRejected ? 'rejected' : 'none';
+  var allocated = booths.filter(function (b) { return b.status === 'allocated'; }).length;
+
+  var copy = {
+    none: ['No application yet', 'Apply for a booth at an upcoming expo to get started.'],
+    pending: ['Under review', 'Our team is reviewing your application. You will be notified here.'],
+    approved: ['Approved', 'You can now choose a booth for your event.'],
+    rejected: ['Not approved', 'Your last application was not approved. You can apply again.']
+  };
+  var step = state === 'none' ? 0 : state === 'pending' ? 1 : state === 'rejected' ? 1 : (allocated ? 4 : (booths.length ? 3 : 2));
+  var steps = ['Apply', 'Review', 'Approved', 'Choose booth', 'Allocated'];
+  var xcStats = { booths: booths.length, expos: Object.keys(booths.reduce(function (m, b) { m[String(b.event || b.eventTitle)] = 1; return m; }, {})).length, boothNos: booths.map(function (b) { return b.number; }) };
+%>
+<link rel="stylesheet" href="/assets/css/exhibitor-dashboard.css" />
+
+
+<main class="page ex">
+
+  <header class="ex-hero">
+    <span class="ex-blob ex-blob--a" aria-hidden="true"></span>
+    <span class="ex-blob ex-blob--b" aria-hidden="true"></span>
+    <div class="ex-head">
+      <span class="ex-tag"><i></i>Exhibitor overview</span>
+      <div class="ex-date"><%= todayLabel %></div>
+      <h1>Welcome back<%- firstName ? ', <em>' + firstName.replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) + '</em>' : '' %></h1>
+      <p>Apply for a booth, track your application and manage your space at the expo.</p>
+    </div>
+    <div class="ex-actions">
+      <a class="ex-btn" href="/exhibitor/apply"><%= apps.length ? 'New application' : 'Apply for a booth' %></a>
+      <a class="ex-btn ex-btn--ghost" href="#mybooths">My booths</a>
+    </div>
+  </header>
+
+  <% if (typeof locked !== 'undefined' && locked && state !== 'approved') { %><div class="ex-alert ex-alert--bad" role="alert">Complete your profile first. Other pages unlock as soon as your profile is approved.</div><% } %>
+  <% if (wasSent) { %><div class="ex-alert ex-alert--ok" role="status">Your application has been sent. We will review it shortly.</div><% } %>
+  <% if (state === 'rejected') { %><div class="ex-alert ex-alert--bad" role="alert">Your application was not approved. See the reason below and apply again.</div><% } %>
+
+  <% if (allocated) { %><div class="ex-alert ex-alert--ok" role="status">Good news! Booth <strong><%= booths.filter(function (b) { return b.status === 'allocated'; }).map(function (b) { return b.number; }).join(', ') %></strong> has been allocated to you.</div><% } %>
+
+  <section class="ex-kpis" aria-label="Summary">
+    <article class="ex-kpi"><span class="ex-kpi__ico c1">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM9 8V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></span>
+      <div><span class="ex-kpi__l">Applications</span><p class="ex-kpi__v"><%= apps.length %></p></div></article>
+    <article class="ex-kpi"><span class="ex-kpi__ico c2">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></span>
+      <div><span class="ex-kpi__l">My booths</span><p class="ex-kpi__v"><%= booths.length %></p></div></article>
+    <article class="ex-kpi"><span class="ex-kpi__ico c4">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span>
+      <div><span class="ex-kpi__l">Allocated</span><p class="ex-kpi__v"><%= allocated %></p></div></article>
+    <article class="ex-kpi"><span class="ex-kpi__ico c3">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg></span>
+      <div><span class="ex-kpi__l">Status</span><p class="ex-kpi__v ex-kpi__v--sm"><%= copy[state][0] %></p></div></article>
+  </section>
+
+  <% if (state !== 'approved') { %>
+  <section class="ex-cp ex-cp--<%= state %>" aria-label="Complete your profile">
+    <span class="ex-cp__glow" aria-hidden="true"></span>
+    <div class="ex-cp__main">
+      <span class="ex-cp__tag"><%= state === 'pending' ? 'Under review' : (state === 'rejected' ? 'Action needed' : 'Next step') %></span>
+      <h2><%= state === 'pending' ? 'Your profile is under review' : (state === 'rejected' ? 'Update your profile and apply again' : 'Complete your profile to start buying booths') %></h2>
+      <p><%= state === 'pending' ? 'Our team is checking your details. You will be notified here, and booths unlock as soon as you are approved.' : (state === 'rejected' ? 'Your last application was not approved. Review the reason below, fix your details and send it again.' : 'Tell us about your company once. After approval you can pick a booth on the floor plan and pay securely with Safepay.') %></p>
+      <ul class="ex-cp__list">
+        <li><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span>Company details</li>
+        <li><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span>Contact details</li>
+        <li><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span>Logo and document</li>
+      </ul>
+      <% if (state === 'none' || state === 'rejected') { %>
+        <a class="ex-cp__btn" href="/exhibitor/apply"><%= state === 'rejected' ? 'Update profile' : 'Complete your profile' %><svg class="bi" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8"/></svg></a>
+      <% } else { %>
+        <span class="ex-cp__wait">Waiting for approval</span>
+      <% } %>
+    </div>
+    <ol class="ex-cp__steps" aria-label="Progress">
+      <% steps.forEach(function (s, i) { %>
+        <li class="<%= i < step ? 'is-done' : (i === step ? 'is-now' : '') %><%= (state === 'rejected' && i === 1) ? ' is-bad' : '' %>">
+          <span><%= i < step ? '✓' : (i + 1) %></span><em><%= s %></em>
+        </li>
+      <% }); %>
+    </ol>
+  </section>
+  <% } else { %>
+  <section class="ex-panel">
+    <div class="ex-status ex-status--<%= state %>">
+      <div>
+        <strong><%= copy[state][0] %></strong>
+        <p class="ex-muted"><%= copy[state][1] %></p>
+      </div>
+      <div class="ex-actions">
+        <% if (state === 'none' || state === 'rejected') { %><a class="ex-btn" href="/exhibitor/apply">Apply now</a><% } %>
+        <% if (state === 'approved' && !allocated) { %><a class="ex-btn" href="#floor">Choose a booth</a><% } %>
+      </div>
+    </div>
+
+    <ol class="ex-steps" aria-label="Progress">
+      <% steps.forEach(function (s, i) { %>
+        <li class="<%= i < step ? 'is-done' : (i === step ? 'is-now' : '') %><%= (state === 'rejected' && i === 1) ? ' is-bad' : '' %>">
+          <span class="ex-steps__dot"><%= i < step ? '✓' : (i + 1) %></span><span class="ex-steps__t"><%= s %></span>
+        </li>
+      <% }); %>
+    </ol>
+    <% if (state === 'none') { %><p class="ex-hint">Tip: pick the event and the booth size that fits your team before you apply.</p><% } %>
+  </section>
+  <% } %>
+
+  <% if (typeof floor !== 'undefined' && floor && floor.booths.length) { %>
+  <section class="ex-panel" id="floor">
+    <div class="ex-ph">
+      <h2>Hall floor plan</h2>
+    </div>
+    <% if (floor.events.length > 1) { %>
+      <form method="GET" action="/exhibitor/dashboard" class="ex-floor-pick">
+        <label for="exFloorEvent">Event</label>
+        <select id="exFloorEvent" name="event" onchange="this.form.submit()">
+          <% floor.events.forEach(function (e) { %><option value="<%= e._id %>" <%= e._id === floor.chosen._id ? 'selected' : '' %>><%= e.title %></option><% }); %>
+        </select>
+      </form>
+    <% } %>
+    <%
+      var fpTok = typeof csrfToken !== 'undefined' ? csrfToken : '';
+      var fpMsg = state === 'pending' ? 'Your profile is under review. You can buy a booth as soon as it is approved.' : (state === 'rejected' ? 'Your last application was not approved. Update your profile and apply again.' : 'Complete your profile first. Once it is approved you can buy booths.');
+    %>
+    <%- include('../partials/floorplan', { fpBooths: floor.booths, fpMode: 'exhibitor', fpCanPick: state === 'approved', fpPayBase: '/exhibitor/payments/start/', fpCsrf: fpTok, fpEvent: floor.chosen.title, fpBlock: fpMsg, fpBlockHref: (state === 'none' || state === 'rejected') ? '/exhibitor/apply' : '', fpBlockLabel: state === 'rejected' ? 'Update profile' : 'Complete your profile' }) %>
+  </section>
+  <% } %>
+
+  <section class="ex-panel">
+    <div class="ex-ph"><h2>My applications</h2><a href="/exhibitor/apply">New application</a></div>
+    <% if (apps.length) { %>
+      <div class="xc-grid">
+        <% apps.forEach(function (a) { %>
+          <%- include('../partials/ex-card', { type: 'app', item: a, stats: xcStats }) %>
+        <% }); %>
+      </div>
+    <% } else { %>
+      <div class="ex-emp"><span class="ex-emp__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><div><strong>No applications yet</strong><p>Send your company profile once and we will review it.</p></div><a class="ex-btn" href="/exhibitor/apply">Complete your profile</a></div>
+    <% } %>
+  </section>
+
+  <section class="ex-panel" id="mybooths">
+    <div class="ex-ph"><h2>My booths</h2></div>
+    <% if (booths.length) { %>
+      <div class="xc-grid">
+        <% booths.forEach(function (b) { %>
+          <%- include('../partials/ex-card', { type: 'booth', item: b }) %>
+        <% }); %>
+      </div>
+    <% } else { %>
+      <div class="ex-emp"><span class="ex-emp__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></span><div><strong>No booths yet</strong><p><%= state === 'approved' ? 'Pick a booth on the floor plan above and pay with Safepay.' : 'Booths unlock as soon as your profile is approved.' %></p></div><% if (state === 'approved') { %><a class="ex-btn" href="#floor">Choose a booth</a><% } %></div>
+    <% } %>
+  </section>
+
+</main>
+<script>
+  (function () {
+    var root = document.documentElement;
+    document.addEventListener('click', function (e) {
+      var o = e.target.closest ? e.target.closest('[data-xc-open]') : null;
+      if (o) {
+        var dlg = document.getElementById(o.getAttribute('data-xc-open'));
+        if (dlg && dlg.showModal) { dlg.showModal(); root.classList.add('xcm-lock'); dlg.scrollTop = 0; }
+        return;
+      }
+      var x = e.target.closest ? e.target.closest('[data-xc-close]') : null;
+      if (x) { var d = x.closest('dialog'); if (d) d.close(); return; }
+      if (e.target.classList && e.target.classList.contains('xcm')) e.target.close();
+    });
+    document.addEventListener('close', function (e) {
+      if (e.target.classList && e.target.classList.contains('xcm')) root.classList.remove('xcm-lock');
+    }, true);
+  })();
+</script>
+<%- include('../partials/footer') %>

@@ -1,0 +1,183 @@
+<%- include('../partials/header', { title: 'Settings · EventSphere', crumb: 'Settings' }) %>
+<link rel="stylesheet" href="/assets/css/settings.css" />
+<%
+  var memberSince = account.createdAt ? new Date(account.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+%>
+    <main class="page st">
+
+      <header class="st-hero">
+        <div>
+          <h1>Profile</h1>
+          <p>Your account details and password.</p>
+        </div>
+        <div class="st-hero__chips">
+          <span class="st-chip st-chip--cap"><%= account.role %></span>
+          <% if (memberSince) { %><span class="st-chip">Member since <%= memberSince %></span><% } %>
+        </div>
+      </header>
+
+      <% if (success) { %><div class="st-alert st-alert--ok" role="status"><%= success %></div><% } %>
+      <% if (error) { %><div class="st-alert st-alert--bad" role="alert"><%= error %></div><% } %>
+
+      <form class="st-card" id="profileForm" action="<%= base %>" method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="_csrf" value="<%= csrf %>" />
+        <div class="st-card__head">
+          <h2>Profile</h2>
+          <% if (memberSince) { %><span>Member since <%= memberSince %></span><% } %>
+        </div>
+
+        <div class="st-who">
+          <div class="st-avatar">
+            <img id="photoPreview" src="<%= account.profileImage || '' %>" referrerpolicy="no-referrer" alt="Profile photo" <%= account.profileImage ? '' : 'hidden' %> />
+            <span class="st-initial" id="photoInitial" aria-hidden="true" <%= account.profileImage ? 'hidden' : '' %>><%= (account.fullName || 'U').charAt(0).toUpperCase() %></span>
+          </div>
+          <div class="st-who__txt">
+            <strong><%= account.fullName %></strong>
+            <small><%= account.email %></small>
+            <div class="st-who__act">
+              <label class="st-btn st-btn--ghost st-btn--sm" for="f-photo" style="cursor:pointer">Replace photo</label>
+              <% if (account.profileImage) { %>
+                <button class="st-btn st-btn--quiet st-btn--sm" type="submit" form="removePhotoForm">Remove photo</button>
+              <% } %>
+              <input id="f-photo" name="profileImage" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" />
+            </div>
+            <p class="st-hint">JPG, PNG or WEBP, up to 2 MB. Press "Save changes" to keep it.</p>
+          </div>
+        </div>
+
+        <div class="st-grid">
+          <div class="st-field">
+            <label for="f-name">Full name</label>
+            <input class="st-input" id="f-name" name="fullName" type="text" value="<%= account.fullName %>" minlength="2" maxlength="60" required />
+          </div>
+          <div class="st-field">
+            <label for="f-email">Email</label>
+            <input class="st-input" id="f-email" type="email" value="<%= account.email %>" readonly />
+          </div>
+          <div class="st-field">
+            <label for="f-role">Role</label>
+            <input class="st-input st-input--cap" id="f-role" type="text" value="<%= account.role %>" readonly />
+          </div>
+        </div>
+
+        <div class="st-actions">
+          <a class="st-btn st-btn--ghost" href="<%= base %>">Cancel</a>
+          <button class="st-btn" type="submit">Save changes</button>
+        </div>
+      </form>
+
+      <!-- Remove photo ka alag form (upar wala button isay bhejta hai) -->
+      <form id="removePhotoForm" action="<%= base %>/photo/remove" method="POST"
+            onsubmit="return confirm('Remove your profile photo?')">
+        <input type="hidden" name="_csrf" value="<%= csrf %>" />
+      </form>
+
+      <form class="st-card st-card--pw" id="password" action="<%= base %>/password" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrf %>" />
+        <div class="st-card__head">
+          <h2>Change password</h2>
+          <a href="/auth/forgot-password">Forgot current password?</a>
+        </div>
+
+        <% if (typeof pwError !== 'undefined' && pwError) { %><div class="st-alert st-alert--bad" role="alert" style="margin-bottom:18px"><%= pwError %></div><% } %>
+
+        <div class="st-pw">
+          <div class="st-field">
+            <label for="p-current">Current password</label>
+            <div class="pw-box">
+              <input class="st-input" id="p-current" name="currentPassword" type="password" placeholder="Enter current password" autocomplete="current-password" required />
+              <button class="pw-eye" type="button" data-eye="p-current" aria-label="Show password" aria-pressed="false">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><line class="pw-slash" x1="4" y1="4" x2="20" y2="20"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="st-field">
+            <label for="p-new">New password</label>
+            <div class="pw-box">
+              <input class="st-input" id="p-new" name="newPassword" type="password" placeholder="Min. 8 characters" autocomplete="new-password" required minlength="8" />
+              <button class="pw-eye" type="button" data-eye="p-new" aria-label="Show password" aria-pressed="false">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><line class="pw-slash" x1="4" y1="4" x2="20" y2="20"/></svg>
+              </button>
+            </div>
+            <div class="st-meter" aria-live="polite"><div class="st-meter__bar"><i id="pwBar"></i></div><small id="pwLabel">&nbsp;</small></div>
+          </div>
+          <div class="st-field">
+            <label for="p-confirm">Confirm new password</label>
+            <div class="pw-box">
+              <input class="st-input" id="p-confirm" name="confirmPassword" type="password" placeholder="Repeat new password" autocomplete="new-password" required minlength="8" />
+              <button class="pw-eye" type="button" data-eye="p-confirm" aria-label="Show password" aria-pressed="false">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><line class="pw-slash" x1="4" y1="4" x2="20" y2="20"/></svg>
+              </button>
+            </div>
+            <span class="st-match" id="pwMatch" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <div class="st-actions">
+          <button class="st-btn" type="submit">Update password</button>
+        </div>
+      </form>
+
+      <!-- Exhibitor Company Profile & Feedback Card -->
+      <% if (account && account.role === 'exhibitor') { %>
+        <%- include('../exhibitor/exhibitor-settings-card') %>
+      <% } %>
+    </main>
+  </div>
+</div>
+
+<div class="toasts" aria-live="polite"></div>
+
+<script>
+  /* Password show / hide */
+  document.querySelectorAll('[data-eye]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var input = document.getElementById(button.dataset.eye);
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      button.setAttribute('aria-pressed', String(show));
+      button.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    });
+  });
+
+  /* Password strength + match (sirf dikhane ke liye, server check wahi hai) */
+  (function () {
+    var np = document.getElementById('p-new'), cp = document.getElementById('p-confirm');
+    var bar = document.getElementById('pwBar'), label = document.getElementById('pwLabel'), match = document.getElementById('pwMatch');
+    function score(v) {
+      var s = 0;
+      if (v.length >= 8) s++;
+      if (v.length >= 12) s++;
+      if (/[a-z]/.test(v) && /[A-Z]/.test(v)) s++;
+      if (/\d/.test(v)) s++;
+      if (/[^A-Za-z0-9]/.test(v)) s++;
+      return Math.min(s, 4);
+    }
+    function paint() {
+      var v = np.value, s = v ? Math.max(1, score(v)) : 0;
+      bar.style.width = (s * 25) + '%';
+      bar.style.backgroundSize = (s ? 400 / s : 300) + '% 100%';
+      label.textContent = v ? ['', 'Weak', 'Fair', 'Good', 'Strong'][s] : ' ';
+      if (!cp.value) { match.textContent = ''; match.className = 'st-match'; return; }
+      var ok = cp.value === v;
+      match.textContent = ok ? 'Passwords match' : 'Passwords do not match yet';
+      match.className = 'st-match ' + (ok ? 'is-ok' : 'is-bad');
+    }
+    np.addEventListener('input', paint); cp.addEventListener('input', paint);
+  })();
+</script>
+<script>
+  /* Photo select karte hi preview */
+  document.getElementById('f-photo').addEventListener('change', function () {
+    var file = this.files && this.files[0];
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) { alert('Please choose an image under 2 MB.'); this.value = ''; return; }
+    var img = document.getElementById('photoPreview');
+    img.src = URL.createObjectURL(file);
+    img.hidden = false;
+    document.getElementById('photoInitial').hidden = true;
+  });
+</script>
+<script src="/assets/js/app.js" defer></script>
+</body>
+</html>

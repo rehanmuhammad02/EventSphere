@@ -1,0 +1,125 @@
+<%
+  /* Input: pass = { id, code, event:{title,theme,location,startDate,endDate,startTime,endTime,image}, attendee:{name} } */
+  var E = pass.event;
+  var pal = ['#00a6d6', '#e6007e', '#f59e0b', '#7c3aed', '#16a34a', '#ef4444'];
+  var words = String(E.title).trim().split(/\s+/);
+  var n = String(E.title).length;
+  var tsize = n <= 9 ? 64 : n <= 14 ? 52 : n <= 22 ? 40 : 32;
+  var ci = 0;
+  var M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var s = new Date(E.startDate), e = new Date(E.endDate);
+  var pad = function (x) { return String(x).padStart(2, '0'); };
+  var dateText;
+  if (s.getUTCFullYear() === e.getUTCFullYear() && s.getUTCMonth() === e.getUTCMonth()) {
+    dateText = (s.getUTCDate() === e.getUTCDate() ? pad(s.getUTCDate()) : pad(s.getUTCDate()) + '–' + pad(e.getUTCDate())) + ' ' + M[s.getUTCMonth()] + ' ' + s.getUTCFullYear();
+  } else {
+    dateText = pad(s.getUTCDate()) + ' ' + M[s.getUTCMonth()] + ' – ' + pad(e.getUTCDate()) + ' ' + M[e.getUTCMonth()] + ' ' + e.getUTCFullYear();
+  }
+  var tagline = E.theme ? E.theme : 'Discover. Connect. Explore.';
+  var titleStyleAttr = 'style="font-size:' + tsize + 'px;"';
+%>
+<div class="xp-stage">
+<article class="xp" data-code="<%= pass.code %>" aria-label="Entry pass for <%= E.title %>">
+
+  <header class="xp-top">
+    <span class="xp-brand"><span class="xp-logo">ES</span>EventSphere</span>
+    <span class="xp-year"><%= s.getUTCFullYear() %></span>
+  </header>
+
+  <div class="xp-head">
+    <p class="xp-pre">EventSphere presents</p>
+    <h3 class="xp-title" <%- titleStyleAttr %> aria-label="<%= E.title %>">
+      <% words.forEach(function (w) { %><span class="xp-w"><% w.split('').forEach(function (ch) { var chAttr = 'style="color:' + pal[ci++ % pal.length] + ';"'; %><span <%- chAttr %>><%= ch %></span><% }); %></span> <% }); %>
+    </h3>
+    <p class="xp-tag"><%= tagline %></p>
+  </div>
+
+  <div class="xp-ribbon"><span>ENTRY PASS</span></div>
+
+  <ul class="xp-chips">
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><%= dateText %></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><%= E.location %></li>
+  </ul>
+
+  <div class="xp-art" aria-hidden="true">
+    <% if (E.image) { %>
+      <img class="xp-photo" src="<%= E.image %>" alt="" />
+    <% } %>
+    <svg class="xp-scene" viewBox="0 0 360 200" preserveAspectRatio="xMidYMax slice" xmlns="http://w3.org">
+      <defs>
+        <linearGradient id="xpSky<%= pass.code %>" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4d6"/><stop offset="1" stop-color="#ffd9e8"/></linearGradient>
+        <linearGradient id="xpSun<%= pass.code %>" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb703"/><stop offset="1" stop-color="#ef476f"/></linearGradient>
+      </defs>
+      <% if (!E.image) { %>
+        <rect width="360" height="200" fill="url(#xpSky<%= pass.code %>)"/>
+        <circle cx="250" cy="84" r="58" fill="url(#xpSun<%= pass.code %>)" opacity=".95"/>
+        <!-- back skyline -->
+        <g fill="#5b3fd0">
+          <rect x="0" y="118" width="46" height="82"/><rect x="52" y="96" width="30" height="104"/>
+          <path d="M90 200v-70a20 20 0 0 1 40 0v70z"/><rect x="136" y="110" width="34" height="90"/>
+          <path d="M176 200v-96l14-24 14 24v96z"/><rect x="210" y="124" width="40" height="76"/>
+          <path d="M256 200v-64a22 22 0 0 1 44 0v64z"/><rect x="306" y="102" width="54" height="98"/>
+        </g>
+        <g fill="#7c5cf0" opacity=".85">
+          <rect x="10" y="130" width="8" height="10"/><rect x="24" y="130" width="8" height="10"/><rect x="60" y="112" width="6" height="8"/><rect x="144" y="124" width="8" height="10"/>
+          <rect x="316" y="118" width="8" height="10"/><rect x="332" y="118" width="8" height="10"/>
+        </g>
+        <!-- mid arches -->
+        <g fill="#ff7a45">
+          <path d="M0 200v-48a24 24 0 0 1 48 0v48z"/><path d="M56 200v-40a24 24 0 0 1 48 0v40z"/>
+          <path d="M268 200v-44a26 26 0 0 1 52 0v44z"/><path d="M322 200v-36a20 20 0 0 1 38 0v36z"/>
+        </g>
+        <!-- booths -->
+        <g>
+          <path d="M96 200v-42h66v42z" fill="#fff"/>
+          <path d="M90 158l6-22h66l6 22z" fill="#00a6d6"/>
+          <path d="M96 136h11l-3 22H90zM118 136h11l-1 22h-11zM140 136h11l1 22h-11z" fill="#fff"/>
+          <rect x="108" y="170" width="42" height="30" fill="#ffd166"/>
+          <path d="M176 200v-38h70v38z" fill="#fff"/>
+          <path d="M170 162l7-24h68l7 24z" fill="#e6007e"/>
+          <path d="M177 138h12l-3 24h-13zM201 138h12l-1 24h-12zM225 138h12l2 24h-12z" fill="#fff"/>
+          <rect x="190" y="172" width="42" height="28" fill="#06d6a0"/>
+        </g>
+        <rect y="190" width="360" height="10" fill="#2a1a6e"/>
+        <!-- bunting -->
+        <path d="M0 14C90 52 270 52 360 14" fill="none" stroke="#2a1a6e" stroke-width="1.6"/>
+        <g>
+          <path d="M26 24l12 0-6 16z" fill="#ef476f"/><path d="M64 33l12 0-6 16z" fill="#ffd166"/><path d="M104 40l12 0-6 16z" fill="#06d6a0"/>
+          <path d="M146 44l12 0-6 16z" fill="#118ab2"/><path d="M190 45l12 0-6 16z" fill="#ef476f"/><path d="M232 42l12 0-6 16z" fill="#ffd166"/>
+          <path d="M272 36l12 0-6 16z" fill="#06d6a0"/><path d="M312 27l12 0-6 16z" fill="#118ab2"/>
+        </g>
+        <!-- balloons -->
+        <g>
+          <ellipse cx="40" cy="92" rx="11" ry="14" fill="#ef476f"/><path d="M40 106l-2 22" stroke="#2a1a6e" stroke-width="1" fill="none"/>
+          <ellipse cx="62" cy="78" rx="10" ry="13" fill="#ffd166"/><path d="M62 91l2 24" stroke="#2a1a6e" stroke-width="1" fill="none"/>
+          <ellipse cx="322" cy="88" rx="10" ry="13" fill="#06d6a0"/><path d="M322 101l-2 24" stroke="#2a1a6e" stroke-width="1" fill="none"/>
+        </g>
+        <!-- confetti -->
+        <g>
+          <circle cx="120" cy="70" r="3" fill="#ef476f"/><circle cx="160" cy="84" r="2.5" fill="#06d6a0"/><circle cx="206" cy="66" r="3" fill="#118ab2"/>
+          <rect x="84" y="86" width="6" height="3" fill="#ffd166" transform="rotate(-24 87 87)"/><rect x="288" y="64" width="6" height="3" fill="#ef476f" transform="rotate(30 291 65)"/>
+          <rect x="346" y="60" width="6" height="3" fill="#7c3aed" transform="rotate(-20 349 61)"/><circle cx="20" cy="62" r="2.5" fill="#06d6a0"/>
+        </g>
+      <% } %>
+    </svg>
+  </div>
+
+  <div class="xp-who">
+    <div><span>Attendee</span><b><%= pass.attendee.name %></b></div>
+    <div class="xp-time"><span>Time</span><b><%= E.startTime %> &ndash; <%= E.endTime %></b></div>
+  </div>
+
+  <div class="xp-cut"><i></i></div>
+
+  <div class="xp-stub">
+    <div class="xp-stub__l">
+      <span>Unique pass ID</span>
+      <b class="xp-id"><%= pass.code %></b>
+      <small>Show this pass at the entrance gate</small>
+    </div>
+    <div class="xp-qr" data-qr="<%= pass.code %>"></div>
+  </div>
+
+  <footer class="xp-foot"><span>EventSphere Management</span><span>ADMIT ONE</span></footer>
+</article>
+</div>

@@ -1,0 +1,346 @@
+<%- include('../partials/header', { title: 'Booths · EventSphere', crumb: 'Booths' }) %>
+<link rel="stylesheet" href="/assets/css/booths.css" />
+<link rel="stylesheet" href="/assets/css/exhibitor-dashboard.css" />
+<%
+  var csrf = (typeof csrf !== 'undefined' && csrf) ? csrf : (typeof csrfToken !== 'undefined' ? csrfToken : '');
+  var money = function (n) { return '$' + Number(n || 0).toLocaleString('en-US'); };
+  var day = function (d) { return new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }); };
+
+  var pick = function (b, keys) {
+    for (var i = 0; i < keys.length; i++) {
+      var v = b[keys[i]];
+      if (v !== undefined && v !== null && v !== '') return v;
+    }
+    return '';
+  };
+  var idOf = function (v) { return v && v._id ? String(v._id) : (v ? String(v) : ''); };
+  var numberOf  = function (b) { return pick(b, ['number', 'boothNumber', 'boothNo', 'label']); };
+  var companyOf = function (b) { return pick(b, ['company', 'companyName']); };
+  var ownerOf   = function (b) { return idOf(pick(b, ['exhibitor', 'bookedBy', 'reservedBy', 'exhibitorId', 'owner'])); };
+
+  var exName = {};
+  (typeof exhibitors !== 'undefined' ? exhibitors : []).forEach(function (x) { exName[String(x._id)] = x.fullName; });
+
+  var payBy = (typeof payByBooth !== 'undefined' && payByBooth) ? payByBooth : {};
+  var payOf = function (b) { return payBy[String(b._id)] || null; };
+  var rowKeys = Object.keys(rows);
+  var boothData = JSON.stringify(booths.map(function (b) {
+    var owner = ownerOf(b);
+    return {
+      id: String(b._id), number: numberOf(b), size: b.size, price: b.price, zone: b.zone || 'Standard', status: b.status,
+      company: companyOf(b), ownerName: exName[owner] || '', exhibitor: owner,
+      passCode: pick(b, ['exhibitorPassCode', 'passCode']), planned: chosen.totalBooths,
+      pay: payOf(b) ? payOf(b).status : '', receipt: payOf(b) ? payOf(b).receiptNo : '', paidAmt: payOf(b) ? payOf(b).amount : 0, cur: payOf(b) ? payOf(b).currency : ''
+    };
+  })).replace(/</g, '\\u003c');
+  var pct = function (n) { return counts.total ? Math.round(n / counts.total * 100) : 0; };
+%>
+
+    <main class="page bt">
+
+      <header class="bt-hero">
+        <span class="bt-blob bt-blob--a" aria-hidden="true"></span>
+        <span class="bt-blob bt-blob--b" aria-hidden="true"></span>
+        <div class="bt-hero__txt">
+          <h1>Booths</h1>
+          <p>Floor plan: click a booth to allocate it to an exhibitor.</p>
+        </div>
+        <% if (chosen) { %>
+        <div class="bt-hero__act">
+          <button class="bt-btn bt-btn--glass" type="button" id="btGenOpen">Generate row</button>
+          <button class="bt-btn bt-btn--solid" type="button" id="btAddOpen">+ Add booth</button>
+        </div>
+        <% } %>
+      </header>
+
+      <% if (success) { %><div class="bt-alert bt-alert--ok" role="status"><%= success %></div><% } %>
+      <% if (error) { %><div class="bt-alert bt-alert--bad" role="alert"><%= error %></div><% } %>
+
+      <% if (!chosen) { %>
+      <section class="bt-empty">
+        <h2>No events yet</h2>
+        <p class="bt-hint">Booths belong to an event. Create an event first.</p>
+        <a class="bt-btn bt-btn--primary" href="/admin/events">Go to Events</a>
+      </section>
+      <% } else { %>
+
+      <form class="bt-pick" method="GET" action="/admin/booths">
+        <label for="btEvent">Event</label>
+        <select class="bt-input" id="btEvent" name="event">
+          <option value="" disabled>Select event</option>
+          <% events.forEach(function (e) { %>
+            <option value="<%= e._id %>" <%= String(e._id) === String(chosen._id) ? 'selected' : '' %>><%= e.title %> (<%= day(e.startDate) %>)</option>
+          <% }); %>
+        </select>
+        <span class="bt-pick__loc"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/></svg><span><%= chosen.location %></span></span>
+      </form>
+
+      <section class="bt-kpis" aria-label="Booth summary">
+        <article class="bt-kpi"><span class="bt-kpi__bar c1"></span><span>Total booths</span><b><%= counts.total %></b><small>of <%= chosen.totalBooths %> planned</small></article>
+        <article class="bt-kpi bt-kpi--free"><span class="bt-kpi__bar c4"></span><span>Available</span><b><%= counts.available %></b><small><%= pct(counts.available) %>%</small></article>
+        <article class="bt-kpi bt-kpi--res"><span class="bt-kpi__bar c3"></span><span>Reserved</span><b><%= counts.reserved %></b><small><%= pct(counts.reserved) %>%</small></article>
+        <article class="bt-kpi bt-kpi--alloc"><span class="bt-kpi__bar c5"></span><span>Allocated</span><b><%= counts.booked %></b><small><%= pct(counts.booked) %>%</small></article>
+        <article class="bt-kpi"><span class="bt-kpi__bar c2"></span><span>Booked value</span><b><%= money(counts.revenue) %></b><small>allocated</small></article>
+      </section>
+
+      <section class="bt-panel bt-hall">
+        <div class="bt-hall__head">
+          <h2>Hall floor plan</h2>
+        </div>
+
+        <% if (booths.length) {
+             var fpList = [];
+             rowKeys.forEach(function (k) { rows[k].forEach(function (b) { var pp = payOf(b); fpList.push({ id: String(b._id), number: numberOf(b), size: b.size, price: b.price, zone: b.zone || 'Standard', status: b.status, row: k, company: companyOf(b) || exName[ownerOf(b)] || '', pay: pp && pp.status === 'paid' ? 'paid' : 'unpaid' }); }); }); %>
+        <%- include('../partials/floorplan', { fpBooths: fpList, fpMode: 'admin', fpEvent: chosen.title }) %>
+        <% } else { %>
+          <div class="bt-empty bt-empty--in">
+            <p class="bt-hint">This event has no booths yet. Add one booth, or generate a whole row like A-1 to A-8.</p>
+            <button class="bt-btn bt-btn--primary" type="button" id="btGenOpen2">Generate row</button>
+          </div>
+        <% } %>
+      </section>
+      <% } %>
+    </main>
+  </div>
+</div>
+
+<% if (chosen) { %>
+
+<dialog class="bt-modal" id="btAddModal" aria-labelledby="btAddTitle">
+  <h2 id="btAddTitle">Add booth</h2>
+  <form action="/admin/booths" method="POST">
+    <input type="hidden" name="_csrf" value="<%= csrf %>" />
+    <input type="hidden" name="event" value="<%= chosen._id %>" />
+    <div class="bt-field"><label for="a-num">Booth number / name</label>
+      <input class="bt-input" id="a-num" name="number" type="text" maxlength="16" placeholder="e.g. A-1, B-2, VIP-1" required /></div>
+    <div class="bt-two">
+      <div class="bt-field"><label for="a-size">Booth size</label>
+        <input class="bt-input" id="a-size" name="size" type="text" maxlength="30" value="10x10 ft" placeholder="10x10 ft" /></div>
+      <div class="bt-field"><label for="a-price">Price / rent ($)</label>
+        <input class="bt-input" id="a-price" name="price" type="number" min="0" step="1" value="300" required /></div>
+    </div>
+    <div class="bt-field"><label for="a-zone">Zone</label>
+      <select class="bt-input" id="a-zone" name="zone"><% zones.forEach(function (z) { %><option><%= z %></option><% }); %></select></div>
+    <div class="bt-modal__actions">
+      <button class="bt-btn bt-btn--ghost" type="button" data-close>Cancel</button>
+      <button class="bt-btn bt-btn--primary" type="submit">Add booth</button>
+    </div>
+  </form>
+</dialog>
+
+
+<dialog class="bt-modal" id="btGenModal" aria-labelledby="btGenTitle">
+  <h2 id="btGenTitle">Generate a row of booths</h2>
+  <p class="bt-hint">Example: row <b>A</b> with <b>8</b> booths creates A-1, A-2 ... A-8. Existing numbers are skipped.</p>
+  <form action="/admin/booths/generate" method="POST">
+    <input type="hidden" name="_csrf" value="<%= csrf %>" />
+    <input type="hidden" name="event" value="<%= chosen._id %>" />
+    <div class="bt-two">
+      <div class="bt-field"><label for="g-prefix">Row letter</label>
+        <input class="bt-input" id="g-prefix" name="prefix" type="text" maxlength="6" placeholder="A" required /></div>
+      <div class="bt-field"><label for="g-count">How many booths</label>
+        <input class="bt-input" id="g-count" name="count" type="number" min="1" max="50" value="8" required /></div>
+    </div>
+    <div class="bt-two">
+      <div class="bt-field"><label for="g-size">Booth size</label>
+        <input class="bt-input" id="g-size" name="size" type="text" maxlength="30" value="10x10 ft" /></div>
+      <div class="bt-field"><label for="g-price">Price / rent ($)</label>
+        <input class="bt-input" id="g-price" name="price" type="number" min="0" step="1" value="300" required /></div>
+    </div>
+    <div class="bt-field"><label for="g-zone">Zone</label>
+      <select class="bt-input" id="g-zone" name="zone"><% zones.forEach(function (z) { %><option><%= z %></option><% }); %></select></div>
+    <div class="bt-modal__actions">
+      <button class="bt-btn bt-btn--ghost" type="button" data-close>Cancel</button>
+      <button class="bt-btn bt-btn--primary" type="submit">Generate</button>
+    </div>
+  </form>
+</dialog>
+
+
+<dialog class="bt-modal bt-modal--wide" id="btBoothModal" aria-labelledby="bmTitle">
+  <div class="bm-head">
+    <div>
+      <h2 id="bmTitle">Booth</h2>
+      <p class="bm-sub" id="bmSub"></p>
+    </div>
+    <div class="bm-pills"><span class="bt-pill" id="bmStatus"></span><span class="bt-pay" id="bmPay" hidden></span></div>
+  </div>
+
+  
+  <form id="bmAssign" method="POST" class="bm-section">
+    <input type="hidden" name="_csrf" value="<%= csrf %>" />
+    <h3 id="bmAssignTitle">Assign to an exhibitor</h3>
+    <div class="bt-field"><label for="bm-ex">Exhibitor</label>
+      <select class="bt-input" id="bm-ex" name="exhibitorId">
+        <option value="">— Choose exhibitor —</option>
+        <% exhibitors.forEach(function (x) { %><option value="<%= x._id %>"><%= x.fullName %> (<%= x.email %>)</option><% }); %>
+      </select>
+      <% if (!exhibitors.length) { %><small class="bt-hint">No active exhibitor accounts yet. You can type a company name below.</small><% } %>
+    </div>
+    <div class="bt-field"><label for="bm-co">Company name on the box <span class="bt-hint">(optional if exhibitor chosen)</span></label>
+      <input class="bt-input" id="bm-co" name="company" type="text" maxlength="80" placeholder="e.g. Systems Ltd" /></div>
+    <div class="bm-btns">
+      <button class="bt-btn bt-btn--ghost" type="submit" name="mode" value="reserve">Reserve</button>
+      <button class="bt-btn bt-btn--primary" type="submit" name="mode" value="allocate">Allocate</button>
+    </div>
+  </form>
+
+  
+  <div id="bmTaken" class="bm-section">
+    <div class="bm-owner"><span class="bm-owner__label" id="bmOwnerLabel">Allocated to</span><b id="bmOwner"></b></div>
+
+    
+    <div class="bt-field" id="bmApprovePick" hidden>
+      <label for="bmApproveSel">Choose the exhibitor for this booth</label>
+      <select class="bt-input" id="bmApproveSel" name="exhibitorId" form="bmApprove" disabled>
+        <option value="">— Choose exhibitor —</option>
+        <% exhibitors.forEach(function (x) { %><option value="<%= x._id %>"><%= x.fullName %> (<%= x.email %>)</option><% }); %>
+      </select>
+    </div>
+
+    <div class="bm-btns">
+      <form id="bmApprove" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrf %>" />
+        <input type="hidden" name="mode" value="allocate" />
+        <input type="hidden" name="exhibitorId" id="bmApproveEx" />
+        <input type="hidden" name="company" id="bmApproveCo" />
+        <button class="bt-btn bt-btn--primary" type="submit">Approve &amp; allocate</button>
+      </form>
+      <form id="bmRelease" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrf %>" />
+        <button class="bt-btn bt-btn--ghost" type="submit">Release booth</button>
+      </form>
+    </div>
+  </div>
+
+  <details class="bm-edit">
+    <summary>Edit booth details</summary>
+    <form id="bmEdit" method="POST">
+      <input type="hidden" name="_csrf" value="<%= csrf %>" />
+      <div class="bt-two">
+        <div class="bt-field"><label for="bm-num">Number</label><input class="bt-input" id="bm-num" name="number" type="text" maxlength="16" required /></div>
+        <div class="bt-field"><label for="bm-size">Size</label><input class="bt-input" id="bm-size" name="size" type="text" maxlength="30" /></div>
+      </div>
+      <div class="bt-two">
+        <div class="bt-field"><label for="bm-price">Price ($)</label><input class="bt-input" id="bm-price" name="price" type="number" min="0" step="1" required /></div>
+        <div class="bt-field"><label for="bm-zone">Zone</label>
+          <select class="bt-input" id="bm-zone" name="zone"><% zones.forEach(function (z) { %><option><%= z %></option><% }); %></select></div>
+      </div>
+      <button class="bt-btn bt-btn--primary bt-btn--sm" type="submit">Save details</button>
+    </form>
+  </details>
+
+  <div class="bt-modal__actions bm-foot">
+    <button class="bt-btn bt-btn--danger bt-btn--sm" type="button" id="bmDelete">Delete booth</button>
+    <button class="bt-btn bt-btn--ghost" type="button" data-close>Close</button>
+  </div>
+</dialog>
+
+
+<dialog class="bt-modal bt-modal--sm" id="btDelModal" aria-labelledby="btDelTitle" >
+  <h2 id="btDelTitle">Delete booth?</h2>
+  <p class="bt-hint">Booth <b id="btDelName"></b> will be removed from the floor plan. This cannot be undone.</p>
+  <form id="btDelForm" method="POST">
+    <input type="hidden" name="_csrf" value="<%= csrf %>" />
+    <div class="bt-modal__actions">
+      <button class="bt-btn bt-btn--ghost" type="button" data-close autofocus>Cancel</button>
+      <button class="bt-btn bt-btn--danger" type="submit">Yes, delete</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="application/json" id="btData"><%- boothData %></script>
+<% } %>
+
+<script>
+  (function () {
+    var dataEl = document.getElementById('btData');
+    if (!dataEl) return;
+    var booths = {};
+    JSON.parse(dataEl.textContent).forEach(function (b) { booths[b.id] = b; });
+    var money = function (n) { return '$' + Number(n || 0).toLocaleString('en-US'); };
+    var $ = function (id) { return document.getElementById(id); };
+
+    var evSel = $('btEvent');
+    if (!new URLSearchParams(window.location.search).get('event')) evSel.value = '';
+    evSel.addEventListener('change', function () { if (this.value) this.form.submit(); });
+
+    var addM = $('btAddModal'), genM = $('btGenModal'), boothM = $('btBoothModal'), delM = $('btDelModal');
+    $('btAddOpen').addEventListener('click', function () { addM.showModal(); });
+    [$('btGenOpen'), $('btGenOpen2')].forEach(function (b) { if (b) b.addEventListener('click', function () { genM.showModal(); }); });
+
+    document.querySelectorAll('[data-close]').forEach(function (b) {
+      b.addEventListener('click', function () { b.closest('dialog').close(); });
+    });
+    [addM, genM, boothM, delM].forEach(function (d) {
+      d.addEventListener('click', function (e) {
+        var r = d.getBoundingClientRect();
+        if (e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) d.close();
+      });
+    });
+
+    var current = null;
+    function openBooth(id) {
+      var b = booths[id]; if (!b) return;
+      current = b;
+      $('bmTitle').textContent = 'Booth ' + b.number;
+      $('bmSub').textContent = b.size + ' · ' + money(b.price) + ' · ' + b.zone + ' zone';
+      var pill = $('bmStatus');
+      pill.textContent = b.status;
+      pill.style.setProperty('--c', b.status === 'available' ? '#22c55e' : b.status === 'reserved' ? '#f59e0b' : '#ef4444');
+
+      var payEl = $('bmPay');
+      payEl.hidden = b.status === 'available';
+      var isPaid = b.pay === 'paid';
+      payEl.className = 'bt-pay bt-pay--' + (isPaid ? 'paid' : 'unpaid');
+      payEl.textContent = isPaid ? ('Paid · ' + (b.cur === 'PKR' ? 'PKR ' : '$') + Number(b.paidAmt).toLocaleString('en-US') + (b.receipt ? ' · ' + b.receipt : '')) : (b.pay === 'pending' ? 'Payment pending' : 'Unpaid');
+
+      var free = b.status === 'available';
+      $('bmAssign').hidden = !free;
+      $('bmTaken').hidden = free;
+      $('bmAssign').action = '/admin/booths/' + b.id + '/assign';
+      $('bmAssign').reset();
+
+      if (!free) {
+        var who = b.company || b.ownerName;
+        $('bmOwnerLabel').textContent = b.status === 'reserved' ? 'Reserved by (waiting for approval)' : 'Allocated to';
+        $('bmOwner').textContent = who || 'Exhibitor';
+        $('bmApprove').action = '/admin/booths/' + b.id + '/assign';
+        $('bmApproveEx').value = b.exhibitor;
+        $('bmApproveCo').value = who;
+        $('bmApprove').hidden = b.status !== 'reserved';
+        $('bmRelease').action = '/admin/booths/' + b.id + '/release';
+
+        var known = !!b.exhibitor;
+        var needPick = b.status === 'reserved' && !known;
+        $('bmApproveEx').disabled = !known;
+        $('bmApprovePick').hidden = !needPick;
+        $('bmApproveSel').disabled = !needPick;
+        $('bmApproveSel').required = needPick;
+        $('bmApproveSel').value = '';
+      }
+
+      $('bmEdit').action = '/admin/booths/' + b.id + '/edit';
+      $('bm-num').value = b.number; $('bm-size').value = b.size; $('bm-price').value = b.price; $('bm-zone').value = b.zone;
+      boothM.querySelector('details').open = false;
+      boothM.showModal();
+    }
+
+    document.querySelectorAll('[data-booth]').forEach(function (box) {
+      box.addEventListener('click', function () { openBooth(box.dataset.booth); });
+    });
+
+    $('bmDelete').addEventListener('click', function () {
+      if (!current) return;
+      $('btDelName').textContent = current.number;
+      $('btDelForm').action = '/admin/booths/' + current.id + '/delete';
+      boothM.close();
+      delM.showModal();
+    });
+  })();
+</script>
+
+<div class="toasts" aria-live="polite"></div>
+<script src="/assets/js/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+<%
+  var _u = (typeof user !== 'undefined' && user) ? user : null;
+  var _home = _u && _u.role ? '/' + _u.role + '/dashboard' : '/';
+%>
+<link rel="icon" type="image/svg+xml" href="/assets/img/eventsphere-mark.svg" />
+<link rel="shortcut icon" href="/assets/img/eventsphere-mark.svg" />
+<a class="brand" href="<%= _home %>" aria-label="EventSphere home" style="display:flex;align-items:center;gap:10px;min-width:0;text-decoration:none;color:inherit">
+  <img class="brand__img" src="/assets/img/eventsphere-mark.svg" width="34" height="34" alt="" style="flex:none;width:34px;height:34px;display:block" />
+  <span class="brand__word" style="font-weight:800;font-size:1.1rem;letter-spacing:-.035em;line-height:1.2;white-space:nowrap">Event<span class="brand__sub" style="background:linear-gradient(135deg,#00a6d6,#6d4aff);-webkit-background-clip:text;background-clip:text;color:transparent">Sphere</span></span>
+</a>

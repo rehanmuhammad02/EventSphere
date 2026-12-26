@@ -1,0 +1,232 @@
+<%- include('../partials/header', { title: 'Booths · EventSphere', crumb: 'Booths' }) %>
+<%
+  var csrf = typeof csrfToken !== 'undefined' ? csrfToken : '';
+  var payBy = (typeof payByBooth !== 'undefined' && payByBooth) ? payByBooth : {};
+  var notice = (typeof payNotice !== 'undefined') ? payNotice : null;
+  var money = function (n) { return '$' + Number(n || 0).toLocaleString('en-US'); };
+  var day = function (d) { return new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }); };
+  var msgs = { reserved: 'Booth reserved. The organizer will confirm it soon.', cancelled: 'Reservation cancelled.', saved: 'Booth details saved.' };
+  var errs = {
+    notapproved: 'Your application must be approved before you can reserve a booth.',
+    hasbooth: 'You already have a booth in this event.',
+    unavailable: 'Sorry, this booth was just taken. Please choose another one.',
+    failed: 'Something went wrong. Please try again.'
+  };
+  var max = (typeof maxBooths !== 'undefined' && maxBooths) ? maxBooths : 1;
+  var mineHere = chosen ? myBooths.filter(function (b) { return b.eventTitle === chosen.title; }).length : myBooths.length;
+  var quotaBlock = /already have a booth/i.test(blockReason || '');
+  var canPick = canReserve || (quotaBlock && mineHere < max);
+  var shownBlock = quotaBlock ? (mineHere >= max ? 'You have reached the limit of ' + max + ' booth' + (max > 1 ? 's' : '') + ' for this event.' : '') : blockReason;
+  var rowKeys = Object.keys(rows);
+  var payOf = function (b) { return payBy[String(b._id)] || null; };
+
+  var state = myBooths.map(function (b) { var p = payOf(b); return b._id + ':' + b.status + ':' + (p ? p.status : ''); }).join(',') + '|' +
+    rowKeys.map(function (k) { return rows[k].map(function (b) { return b._id + ':' + b.status; }).join(','); }).join(';');
+  var paidCount = myBooths.filter(function (b) { var p = payOf(b); return p && p.status === 'paid'; }).length;
+  var freeCount = 0;
+  rowKeys.forEach(function (k) { rows[k].forEach(function (b) { if (b.status === 'available') freeCount++; }); });
+%>
+<link rel="stylesheet" href="/assets/css/exhibitor-booths.css" />
+<link rel="stylesheet" href="/assets/css/exhibitor-dashboard.css" />
+
+<main class="page eb" data-state="<%= state %>">
+
+  <header class="eb-hero">
+    <span class="eb-blob eb-blob--a" aria-hidden="true"></span>
+    <span class="eb-blob eb-blob--b" aria-hidden="true"></span>
+    <div class="eb-hero__txt">
+      <h1>Booths</h1>
+      <p>Pick a booth on the floor plan, pay securely with Safepay and manage your stand details.</p>
+    </div>
+    <a class="eb-hero__btn" href="#floor">View floor plan</a>
+  </header>
+
+  <section class="eb-kpis" aria-label="Summary">
+    <div class="eb-kpi eb-kpi--1"><span>Booths used</span><b><%= mineHere %><small> / <%= max %></small></b></div>
+    <div class="eb-kpi eb-kpi--2"><span>Paid</span><b><%= paidCount %></b></div>
+    <div class="eb-kpi eb-kpi--3"><span>Available now</span><b><%= freeCount %></b></div>
+  </section>
+
+  <% if (done && msgs[done]) { %><div class="eb-alert eb-alert--ok"><%= msgs[done] %></div><% } %>
+  <% if (error && errs[error]) { %><div class="eb-alert eb-alert--bad"><%= errs[error] %></div><% } %>
+  <% if (notice) { %><div class="eb-alert eb-alert--<%= notice.kind %>"><%= notice.text %></div><% } %>
+
+  
+  <% if (myBooths.length) { %>
+    <section class="xc-grid" aria-label="My booths">
+      <% myBooths.forEach(function (b) {
+           var p = payOf(b);
+           var paid = p && p.status === 'paid', pending = p && p.status === 'pending';
+           var item = Object.assign({}, b, { pay: paid ? 'paid' : (pending ? 'pending' : ''), orderId: p ? p.orderId : '', receiptNo: p ? p.receiptNo : '', needsRefund: !!(p && p.needsRefund) }); %>
+        <%- include('../partials/ex-card', { type: 'booth', item: item, mine: true, token: csrf }) %>
+      <% }); %>
+    </section>
+  <% } else { %>
+    <section class="eb-panel eb-info">
+      <h2>You do not have a booth yet</h2>
+      <p>Choose a green booth on the floor plan below and pay online to reserve it. You can hold up to <%= max %> booth<%= max > 1 ? 's' : '' %> per event.</p>
+    </section>
+  <% } %>
+
+  
+  <% if (!chosen) { %>
+    <section class="eb-panel"><p class="eb-muted">No events yet. Booths will appear here once the organizer creates an event.</p></section>
+  <% } else { %>
+    <section class="eb-panel" id="floor">
+      <div class="eb-panel__head">
+        <h2>Floor plan</h2>
+      </div>
+
+      <form class="eb-pick" method="GET" action="/exhibitor/booths">
+        <label for="ebEvent">Event</label>
+        <select id="ebEvent" name="event">
+          <option value="" disabled>Select event</option>
+          <% events.forEach(function (e) { %>
+            <option value="<%= e._id %>" <%= String(e._id) === String(chosen._id) ? 'selected' : '' %>><%= e.title %> (<%= day(e.startDate) %>)</option>
+          <% }); %>
+        </select>
+        <span class="eb-loc"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/></svg><span><%= chosen.location %></span></span>
+      </form>
+
+      <% if (shownBlock) { %>
+        <p class="eb-note"><%= shownBlock %></p>
+      <% } else if (canPick) { %>
+        <p class="eb-note eb-note--ok">Click an available booth to pay and reserve it. You can hold up to <%= max %> booth<%= max > 1 ? 's' : '' %> in this event (<%= mineHere %> so far).</p>
+      <% } %>
+
+      <% if (rowKeys.length) {
+           var fpList = [];
+           rowKeys.forEach(function (k) { rows[k].forEach(function (b) { fpList.push({ id: String(b._id), number: b.number, size: b.size, price: b.price, zone: b.zone || 'Standard', status: b.status, row: k, company: b.company || '', mine: !!b.mine, pay: payOf(b) ? payOf(b).status : '', resume: payOf(b) && payOf(b).status === 'pending' ? payOf(b).orderId : '' }); }); }); %>
+        <%- include('../partials/floorplan', { fpBooths: fpList, fpMode: 'exhibitor', fpCanPick: !!canPick, fpPayBase: '/exhibitor/payments/start/', fpCsrf: csrf, fpEvent: chosen.title, fpBlock: shownBlock || '' }) %>
+      <% } else { %>
+        <p class="eb-muted">The organizer has not added booths to this event yet.</p>
+      <% } %>
+    </section>
+  <% } %>
+
+  
+  <dialog class="eb-modal" id="ebResModal" aria-labelledby="ebResTitle">
+    <p class="eb-modal__eyebrow">Pay &amp; reserve</p>
+    <h2 class="eb-modal__title" id="ebResTitle"></h2>
+    <dl class="eb-facts eb-facts--modal">
+      <div><dt>Event</dt><dd><%= chosen ? chosen.title : '' %></dd></div>
+      <div><dt>Price</dt><dd id="ebResPrice"></dd></div>
+      <div><dt>Size</dt><dd id="ebResSize"></dd></div>
+      <div><dt>Zone</dt><dd id="ebResZone"></dd></div>
+    </dl>
+    <p class="eb-modal__note">You will be taken to the Safepay secure checkout. The booth is held for 20 minutes while you pay, and it is reserved as soon as the payment succeeds.</p>
+    <form id="ebResForm" method="POST">
+      <input type="hidden" name="_csrf" value="<%= csrf %>" />
+      <div class="eb-modal__actions">
+        <button class="eb-btn eb-btn--ghost" type="button" data-close>Cancel</button>
+        <button class="eb-btn eb-btn--pay" type="submit">Pay <span id="ebPayAmt"></span> with Safepay</button>
+      </div>
+    </form>
+  </dialog>
+
+  
+  <dialog class="eb-modal eb-modal--sm" id="ebCancelModal" aria-labelledby="ebCancelTitle">
+    <h2 class="eb-modal__title" id="ebCancelTitle">Cancel reservation?</h2>
+    <p class="eb-modal__note">Booth <b id="ebCancelNum"></b> will become available for other exhibitors.</p>
+    <form id="ebCancelForm" method="POST">
+      <input type="hidden" name="_csrf" value="<%= csrf %>" />
+      <div class="eb-modal__actions">
+        <button class="eb-btn eb-btn--ghost" type="button" data-close>Keep booth</button>
+        <button class="eb-btn eb-btn--danger" type="submit">Yes, cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+</main>
+
+<script>
+  (function () {
+    var xcRoot = document.documentElement;
+    document.addEventListener('click', function (e) {
+      var o = e.target.closest ? e.target.closest('[data-xc-open]') : null;
+      if (o) {
+        var xd = document.getElementById(o.getAttribute('data-xc-open'));
+        if (xd && xd.showModal) { xd.showModal(); xcRoot.classList.add('xcm-lock'); xd.scrollTop = 0; }
+        return;
+      }
+      var x = e.target.closest ? e.target.closest('[data-xc-close]') : null;
+      if (x) { var d = x.closest('dialog'); if (d) d.close(); return; }
+      if (e.target.classList && e.target.classList.contains('xcm')) e.target.close();
+    });
+    document.addEventListener('close', function (e) {
+      if (e.target.classList && e.target.classList.contains('xcm')) xcRoot.classList.remove('xcm-lock');
+    }, true);
+
+    var $ = function (id) { return document.getElementById(id); };
+
+    function open(d) { d.showModal(); }
+
+    var resM = $('ebResModal'), cancelM = $('ebCancelModal');
+
+    document.querySelectorAll('[data-reserve]').forEach(function (box) {
+      box.addEventListener('click', function () {
+        var d = box.dataset;
+        $('ebResTitle').textContent = 'Booth ' + d.number;
+        $('ebResPrice').textContent = d.price;
+        $('ebResSize').textContent = d.size;
+        $('ebResZone').textContent = d.zone;
+        $('ebResForm').action = '/exhibitor/payments/start/' + d.id;
+        $('ebPayAmt').textContent = d.price;
+        open(resM);
+      });
+    });
+
+    document.querySelectorAll('[data-cancel]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('ebCancelNum').textContent = btn.dataset.number;
+        $('ebCancelForm').action = '/exhibitor/booths/' + btn.dataset.id + '/cancel';
+        open(cancelM);
+      });
+    });
+
+    document.querySelectorAll('[data-close]').forEach(function (b) {
+      b.addEventListener('click', function () { b.closest('dialog').close(); });
+    });
+    [resM, cancelM].forEach(function (d) {
+      d.addEventListener('click', function (e) {
+        var r = d.getBoundingClientRect();
+        if (e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) d.close();
+      });
+    });
+
+    [$('ebResForm'), $('ebCancelForm')].forEach(function (f) {
+      f.addEventListener('submit', function () {
+        f.querySelectorAll('button[type=submit]').forEach(function (b) { b.disabled = true; });
+      });
+    });
+
+    window.addEventListener('pageshow', function () {
+      document.querySelectorAll('.eb-modal button[type=submit]').forEach(function (b) { b.disabled = false; });
+    });
+
+    var sel = $('ebEvent');
+    if (sel && !new URLSearchParams(window.location.search).get('event')) sel.value = '';
+    if (sel) sel.addEventListener('change', function () { if (this.value) this.form.submit(); });
+
+    var main = document.querySelector('main.eb');
+    if (main) {
+      var state = main.dataset.state;
+      setInterval(function () {
+        if (document.hidden) return;
+        if (document.querySelector('dialog[open]')) return;
+        var unsaved = Array.prototype.some.call(document.querySelectorAll('textarea'), function (t) { return t.value !== t.defaultValue; });
+        if (unsaved) return;
+
+        fetch(location.href, { credentials: 'same-origin', cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.text() : ''; })
+          .then(function (html) {
+            if (!html) return;
+            var next = new DOMParser().parseFromString(html, 'text/html').querySelector('main.eb');
+            if (next && next.dataset.state && next.dataset.state !== state) location.reload();
+          })
+          .catch(function () {});
+      }, 8000);
+    }
+  })();
+</script>
+<%- include('../partials/footer') %>

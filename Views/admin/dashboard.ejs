@@ -1,0 +1,359 @@
+<%- include('../partials/header') %>
+<link rel="stylesheet" href="/assets/css/cards.css" />
+<%
+  var show = function (n) { return n === null || n === undefined ? '—' : Number(n).toLocaleString('en-US'); };
+  var day = function (d) { var x = new Date(d); return d && !isNaN(x) ? x.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'; };
+  var width = function (n, total) { return total ? Math.round(n / total * 100) : 0; };
+  var signupTotal = signups.reduce(function (sum, d) { return sum + d.total; }, 0);
+  var firstName = (typeof user !== 'undefined' && user && user.fullName) ? String(user.fullName).split(' ')[0] : '';
+  var today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+  var tone = function (label) {
+    var l = String(label || '').toLowerCase();
+    if (/(approv|accept|active|allocat|confirm|booked|paid)/.test(l)) return 'ok';
+    if (/(pend|review|wait|draft|hold|reserved)/.test(l)) return 'warn';
+    if (/(reject|declin|cancel|suspend|block|denied|ban)/.test(l)) return 'bad';
+    return 'neutral';
+  };
+  var pendingApps = applicationStatus.reduce(function (s, r) { return tone(r.label) === 'warn' ? s + r.total : s; }, 0);
+
+  var icons = {
+    users: '<path d="M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19M10 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM20 19v-1.5a3.5 3.5 0 0 0-2.6-3.4M15.5 5.2a3 3 0 0 1 0 5.6"/>',
+    calendar: '<path d="M4 9h16M7 3v4M17 3v4M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>',
+    briefcase: '<path d="M4 8h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM9 8V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/>',
+    grid: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',
+    ticket: '<path d="M3 9a2 2 0 0 0 0 6v2a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-2a2 2 0 0 1 0-6V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1zM14 6v12"/>',
+    clock: '<path d="M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/>',
+    chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+    mail: '<path d="M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM3 7l9 6 9-6"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    scan: '<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/>'
+  };
+  var ico = function (name) { return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + icons[name] + '</svg>'; };
+
+  var primary = [
+    ['Total users', stats.totalUsers, '+' + stats.newThisWeek + ' this week', 'users', 'c1'],
+    ['Expo events', stats.events, 'Across all organizers', 'calendar', 'c2'],
+    ['Exhibitor applications', stats.applications, pendingApps ? pendingApps + ' waiting for review' : 'Nothing waiting', 'briefcase', 'c3'],
+    ['Booths', stats.booths, 'Total booth spaces', 'grid', 'c4']
+  ];
+  var secondary = [
+    ['Registrations', stats.registrations, 'ticket', 'c1'],
+    ['Sessions', stats.sessions, 'clock', 'c2'],
+    ['Feedback', stats.feedback, 'chat', 'c3'],
+    ['Messages', stats.messages, 'mail', 'c4']
+  ];
+  var quick = [
+    ['New expo event', 'Create or edit events', '/admin/events', 'plus', 'c1'],
+    ['Review applications', pendingApps ? pendingApps + ' waiting' : 'Approve exhibitors', '/admin/applications', 'briefcase', 'c3'],
+    ['Allocate booths', 'Floor plan and booths', '/admin/booths', 'grid', 'c4'],
+    ['Attendees and check-in', 'Passes and gate scan', '/admin/attendees', 'scan', 'c2'],
+    ['Messages', 'Talk to users', '/admin/messages', 'mail', 'c5']
+  ];
+  var roleRows = [['Attendees', roles.attendees, 'a'], ['Exhibitors', roles.exhibitors, 'b'], ['Organizers and admins', roles.admins, 'c']];
+  var pctA = width(roles.attendees, stats.totalUsers), pctB = width(roles.exhibitors, stats.totalUsers);
+  var boothTaken = boothStatus.reduce(function (s, r) { return tone(r.label) === 'ok' ? s + r.total : s; }, 0);
+  var kc = { c1: '#2563eb', c2: '#c026d3', c3: '#f59e0b', c4: '#0d9488' };
+  var sparkVals = signups.map(function (d) { return d.total; });
+  var sparkMax = Math.max.apply(null, sparkVals.concat([1]));
+  var sparkPts = sparkVals.map(function (v, i) { return [sparkVals.length > 1 ? i * 120 / (sparkVals.length - 1) : 0, 34 - (v / sparkMax) * 30]; });
+  var sparkLine = sparkPts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
+  var sparkArea = sparkLine + ' L120 38 L0 38 Z';
+%>
+
+<link rel="stylesheet" href="/assets/css/dashboard-overview.css" />
+
+  <div class="main">
+    <main class="page ov">
+
+      <header class="ov-hero">
+        <div class="ov-hero__txt">
+          <span class="ov-hero__tag"><i></i>Admin overview</span>
+          <div class="ov-hero__date"><%= today %></div>
+          <h1>Welcome back<%- firstName ? ', <em>' + firstName.replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) + '</em>' : '' %></h1>
+          <p><%= show(stats.newThisWeek) %> new <%= Number(stats.newThisWeek) === 1 ? 'user has' : 'users have' %> joined EventSphere in the last 7 days, and <%= show(stats.events) %> <%= Number(stats.events) === 1 ? 'event is' : 'events are' %> on the platform.</p>
+          <div class="ov-glance">
+            <div><b><%= show(stats.totalUsers) %></b><span>Users</span></div>
+            <div><b><%= show(stats.events) %></b><span>Events</span></div>
+            <div><b><%= show(stats.booths) %></b><span>Booths</span></div>
+            <div><b><%= pendingApps %></b><span>To review</span></div>
+          </div>
+        </div>
+        <div class="ov-hero__actions">
+          <a class="ov-btn ov-btn--solid" href="/admin/users">Manage users</a>
+          <a class="ov-btn ov-btn--ghost" href="/admin/dashboard">Refresh</a>
+        </div>
+      </header>
+
+      <% if (pendingApps > 0) { %>
+        <div class="ov-alert" role="status">
+          <strong><%= pendingApps %></strong>
+          <span>exhibitor <%= pendingApps === 1 ? 'application needs' : 'applications need' %> your review.</span>
+          <a href="/admin/applications">Review applications<svg class="bi" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8"/></svg></a>
+        </div>
+      <% } %>
+
+      <section class="ov-kpis" aria-label="Key numbers">
+        <% primary.forEach(function (c) { %>
+          <article class="ov-kpi" style="--kc:<%= kc[c[4]] %>">
+            <div class="ov-kpi__top">
+              <span class="ov-kpi__icon <%= c[4] %>"><%- ico(c[3]) %></span>
+              <span class="ov-kpi__label"><%= c[0] %></span>
+            </div>
+            <p class="ov-kpi__value"><%= show(c[1]) %></p>
+            <span class="ov-kpi__note <%= c[3] === 'users' ? 'ov-kpi__note--up' : (c[3] === 'briefcase' && pendingApps ? 'ov-kpi__note--warn' : '') %>"><%= c[2] %></span>
+            <% if (c[3] === 'users' && signupTotal) { %>
+              <svg class="ov-spark" viewBox="0 0 120 38" preserveAspectRatio="none" role="img" aria-label="New users, last 14 days"><path class="ov-spark__area" d="<%= sparkArea %>"/><path d="<%= sparkLine %>"/></svg>
+            <% } else if (c[3] === 'briefcase' && stats.applications) { %>
+              <div class="ov-kpi__meter" role="img" aria-label="<%= width(pendingApps, stats.applications) %>% pending"><i style="--w:<%= width(pendingApps, stats.applications) %>%"></i></div>
+            <% } else if (c[3] === 'grid' && stats.booths) { %>
+              <div class="ov-kpi__meter" role="img" aria-label="<%= width(boothTaken, stats.booths) %>% allocated"><i style="--w:<%= width(boothTaken, stats.booths) %>%"></i></div>
+            <% } %>
+          </article>
+        <% }); %>
+      </section>
+
+      <section class="ov-mini" aria-label="Activity">
+        <% secondary.forEach(function (c) { %>
+          <div class="ov-mini__item">
+            <span class="ov-mini__ico <%= c[3] %>"><%- ico(c[2]) %></span>
+            <div><div class="ov-mini__label"><%= c[0] %></div><div class="ov-mini__value"><%= show(c[1]) %></div></div>
+          </div>
+        <% }); %>
+      </section>
+
+      <section class="ov-panel" aria-label="Quick actions">
+        <div class="ov-head"><h2>Quick actions</h2><span>Jump to what needs you</span></div>
+        <div class="ov-quick">
+          <% quick.forEach(function (q) { %>
+            <a href="<%= q[2] %>">
+              <span class="ov-quick__ico <%= q[4] %>"><%- ico(q[3]) %></span>
+              <span><b><%= q[0] %></b><small><%= q[1] %></small></span>
+            </a>
+          <% }); %>
+        </div>
+      </section>
+
+      <section class="ov-grid ov-grid--wide">
+        <article class="ov-panel">
+          <div class="ov-head">
+            <h2>New users</h2>
+            <span><%= signupTotal %> sign-ups in the last 14 days</span>
+          </div>
+          <% if (signupTotal) { %>
+            <div class="chart__wrap" data-chart="area" data-height="260" data-title="New users per day"
+                 data-values="<%= signups.map(function (d) { return d.total; }).join(',') %>"
+                 data-labels="<%= signups.map(function (d) { return d.label; }).join(',') %>"></div>
+          <% } else { %>
+            <p class="ov-empty">No one has signed up in the last 14 days.</p>
+          <% } %>
+        </article>
+
+        <article class="ov-panel">
+          <div class="ov-head"><h2>User roles</h2><span><%= show(stats.totalUsers) %> total</span></div>
+          <div class="ov-roles">
+            <div class="ov-donut<%= stats.totalUsers ? '' : ' is-empty' %>" style="--a:<%= pctA %>%;--ab:<%= pctA + pctB %>%" role="img" aria-label="Share of users by role"><div><b><%= show(stats.totalUsers) %></b><span>Users</span></div></div>
+            <div class="ov-legend">
+              <% roleRows.forEach(function (r) { %>
+                <div><span class="ov-dot <%= r[2] %>"></span><span><%= r[0] %></span><b><%= show(r[1]) %></b><small><%= width(r[1], stats.totalUsers) %>%</small></div>
+              <% }); %>
+            </div>
+          </div>
+          <div class="ov-rows">
+            <h3>Account status</h3>
+            <% accounts.forEach(function (a) { %>
+              <div class="ov-row"><span><%= a.label %></span><b><%= show(a.total) %></b></div>
+            <% }); %>
+          </div>
+        </article>
+      </section>
+
+      <section class="ov-grid ov-grid--even">
+        <% [['Exhibitor applications', applicationStatus, 'No applications yet.'], ['Booth allocation', boothStatus, 'No booths yet.']].forEach(function (block) { %>
+          <article class="ov-panel">
+            <div class="ov-head"><h2><%= block[0] %></h2><span>By status</span></div>
+            <% if (block[1].length) { var sum = block[1].reduce(function (s, r) { return s + r.total; }, 0); %>
+              <div class="ov-bars">
+                <% block[1].forEach(function (row) { %>
+                  <div>
+                    <div class="ov-bar__meta"><span><%= row.label %></span><b><%= show(row.total) %></b></div>
+                    <div class="ov-bar__track"><div class="ov-bar__fill <%= tone(row.label) %>" style="--w:<%= width(row.total, sum) %>%"></div></div>
+                  </div>
+                <% }); %>
+              </div>
+            <% } else { %>
+              <p class="ov-empty"><%= block[2] %></p>
+            <% } %>
+          </article>
+        <% }); %>
+      </section>
+
+      <% if (typeof floor !== 'undefined' && floor && floor.booths.length) { %>
+      <section class="ov-panel ov-floor" aria-label="Hall floor plan">
+        <div class="ov-head">
+          <h2>Hall floor plan</h2>
+          <form method="GET" action="/admin/dashboard" class="ov-floor__pick">
+            <select name="event" aria-label="Event" onchange="this.form.submit()">
+              <% floor.events.forEach(function (e) { %><option value="<%= e._id %>" <%= String(e._id) === String(floor.chosen._id) ? 'selected' : '' %>><%= e.title %></option><% }); %>
+            </select>
+            <a href="/admin/booths?event=<%= floor.chosen._id %>">Manage booths<svg class="bi" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8"/></svg></a>
+          </form>
+        </div>
+        <%- include('../partials/floorplan', { fpBooths: floor.booths, fpMode: 'overview', fpEvent: floor.chosen.title }) %>
+      </section>
+      <% } %>
+
+      <%
+        var an = (typeof analytics !== 'undefined' && analytics) ? analytics : { topSessions: [], boothRows: [], engage: null };
+        var eg = an.engage;
+        var topMax = an.topSessions.reduce(function (m, r) { return Math.max(m, r.registered * 2 + r.saved); }, 0);
+        var sdate = function (d) { var x = new Date(d); return d && !isNaN(x) ? x.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', timeZone: 'UTC' }) : ''; };
+      %>
+      <section class="ov-panel ov-an" aria-label="Analytics and reports">
+        <div class="ov-head">
+          <h2>Analytics &amp; reports</h2>
+          <span class="ov-an__tools">
+            <a href="/admin/reports/sessions" download><svg class="bi" width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/><path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708z"/></svg>Sessions CSV</a>
+            <a href="/admin/reports/booths" download><svg class="bi" width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/><path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708z"/></svg>Booth traffic CSV</a>
+            <a href="#" onclick="window.print();return false;"><svg class="bi" width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2.5 8a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1"/><path d="M5 1a2 2 0 0 0-2 2v2H2a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h1v1a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-1h1a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1V3a2 2 0 0 0-2-2zM4 3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2H4zm1 5a2 2 0 0 0-2 2v1H2a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v-1a2 2 0 0 0-2-2zm7 2v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1"/></svg>Print / PDF</a>
+          </span>
+        </div>
+
+        <% if (eg) { %>
+          <div class="ov-an__kpis">
+            <div><b><%= show(eg.expo) %></b><span>Expo registrations</span></div>
+            <div><b><%= show(eg.sessionRegs) %></b><span>Session sign-ups</span></div>
+            <div><b><%= show(eg.saves) %></b><span>Sessions saved</span></div>
+            <div><b><%= show(eg.visits) %></b><span>Booth profile visits</span></div>
+          </div>
+        <% } %>
+
+        <div class="ov-grid ov-grid--even ov-an__cols">
+          <div>
+            <h3 class="ov-an__h">Most popular sessions</h3>
+            <% if (an.topSessions.length) { %>
+              <div class="ov-bars">
+                <% an.topSessions.forEach(function (r) { %>
+                  <div>
+                    <div class="ov-bar__meta"><span><%= r.title %><small class="ov-muted"> &middot; <%= r.hall %><%= r.date ? ' · ' + sdate(r.date) : '' %></small></span><b><%= r.registered %> reg &middot; <%= r.saved %> saved</b></div>
+                    <div class="ov-bar__track"><div class="ov-bar__fill neutral" style="--w:<%= width(r.registered * 2 + r.saved, topMax) %>%"></div></div>
+                    <% if (r.fill !== null) { %><div class="ov-an__fill ov-muted"><%= r.fill %>% of <%= r.capacity %> seats</div><% } %>
+                  </div>
+                <% }); %>
+              </div>
+            <% } else { %>
+              <p class="ov-empty">No session sign-ups yet.</p>
+            <% } %>
+          </div>
+
+          <div>
+            <h3 class="ov-an__h">Booth traffic &amp; inquiries</h3>
+            <% if (an.boothRows.length) { %>
+              <div class="ov-scroll">
+                <table class="ov-table ov-table--sm">
+                  <thead><tr><th>Exhibitor</th><th>Booth</th><th>Visitors</th><th>Inquiries</th></tr></thead>
+                  <tbody>
+                    <% an.boothRows.forEach(function (r) { %>
+                      <tr>
+                        <td><span class="ov-person__name"><%= r.name %></span></td>
+                        <td class="ov-muted"><%= r.booths %></td>
+                        <td><b><%= show(r.visitors) %></b><small class="ov-muted"> (<%= show(r.views) %> views)</small></td>
+                        <td><b><%= show(r.inquiries) %></b><small class="ov-muted"> from <%= show(r.inquirers) %></small></td>
+                      </tr>
+                    <% }); %>
+                  </tbody>
+                </table>
+              </div>
+            <% } else { %>
+              <p class="ov-empty">No booked booths yet.</p>
+            <% } %>
+          </div>
+        </div>
+      </section>
+
+      <section class="ov-panel ov-panel--flush">
+        <div class="ov-head">
+          <h2>Recent users</h2>
+          <a href="/admin/users">View all users</a>
+        </div>
+        <div class="ov-scroll">
+          <table class="ov-table">
+            <thead><tr><th>User</th><th>Role</th><th>Joined</th><th>Status</th></tr></thead>
+            <tbody>
+              <% recentUsers.forEach(function (item) { %>
+                <tr>
+                  <td>
+                    <div class="ov-person">
+                      <% if (item.profileImage) { %>
+                        <img class="ov-avatar" src="<%= item.profileImage %>" referrerpolicy="no-referrer" width="36" height="36" alt="" loading="lazy" />
+                      <% } else { %>
+                        <span class="ov-avatar" aria-hidden="true"><%= (item.fullName || 'U').charAt(0).toUpperCase() %></span>
+                      <% } %>
+                      <span><span class="ov-person__name"><%= item.fullName %></span><span class="ov-person__sub"><%= item.email %></span></span>
+                    </div>
+                  </td>
+                  <td><span class="ov-badge <%= item.role === 'admin' ? 'info' : '' %>"><%= item.role %></span></td>
+                  <td class="ov-muted"><%= day(item.createdAt) %></td>
+                  <td><span class="ov-badge <%= item.status === 'active' ? 'ok' : 'warn' %>"><i></i><%= item.status %></span></td>
+                </tr>
+              <% }); %>
+              <% if (!recentUsers.length) { %><tr><td colspan="4" class="ov-muted">No users yet.</td></tr><% } %>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="ov-grid ov-grid--wide">
+        <article class="ov-panel">
+          <div class="ov-head"><h2>Latest expo events</h2><a href="/admin/events">Manage</a></div>
+          <%
+            var evDay = function (x) { var t = new Date(x); return x && !isNaN(t) ? t : null; };
+            var evNow = new Date(); evNow.setUTCHours(0, 0, 0, 0);
+          %>
+          <div class="pc-list">
+            <% recentEvents.forEach(function (e) {
+                 var sd = evDay(e.startDate || e.date || e.eventDate), ed = evDay(e.endDate || e.startDate || e.date || e.eventDate);
+                 var ph = !sd ? ['Event', 'mute'] : (ed < evNow ? ['Ended', 'mute'] : (sd > evNow ? ['Upcoming', ''] : ['Live now', 'ok']));
+                 var nm = e.title || e.name || e.eventName || 'Untitled';
+            %>
+              <article class="pc-card <%= ph[1] === 'ok' ? 'pc-card--ok' : '' %>">
+                <div class="pc-head">
+                  <div class="pc-tile <%= ph[1] ? 'pc-tile--' + ph[1] : '' %>">
+                    <% if (sd) { %><small><%= sd.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }) %></small><b><%= sd.toLocaleDateString('en-GB', { day: '2-digit', timeZone: 'UTC' }) %></b><% } else { %><b><%= nm.charAt(0).toUpperCase() %></b><% } %>
+                  </div>
+                  <div class="pc-title">
+                    <h3><%= nm %></h3>
+                    <span class="pc-sub"><%= e.location || e.venue || '—' %> · <%= day(e.startDate || e.date || e.eventDate) %></span>
+                    <div class="pc-pills"><span class="pc-pill <%= ph[1] ? 'pc-pill--' + ph[1] : '' %> <%= ph[1] === 'ok' ? 'pc-pill--live' : '' %>"><span class="pc-dot"></span><%= ph[0] %></span></div>
+                  </div>
+                </div>
+              </article>
+            <% }); %>
+            <% if (!recentEvents.length) { %><div class="pc-empty">No events yet.</div><% } %>
+          </div>
+        </article>
+
+        <article class="ov-panel">
+          <div class="ov-head"><h2>Latest feedback</h2><a href="/admin/feedback">View all</a></div>
+          <% if (recentFeedback.length) { %>
+            <div class="ov-feed">
+              <% recentFeedback.forEach(function (f) { %>
+                <div class="ov-feed__item">
+                  <span class="ov-feed__pin"></span>
+                  <div>
+                    <p class="ov-feed__text"><%= String(f.subject || f.title || f.message || f.comment || f.feedback || 'Feedback').slice(0, 120) %></p>
+                    <span class="ov-feed__time"><%= day(f.createdAt) %></span>
+                  </div>
+                </div>
+              <% }); %>
+            </div>
+          <% } else { %>
+            <p class="ov-empty">No feedback yet.</p>
+          <% } %>
+        </article>
+      </section>
+
+    </main>
+  </div>
+
+<%- include('../partials/footer') %>

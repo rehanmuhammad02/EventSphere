@@ -1,0 +1,80 @@
+<%- include('../partials/header', { title: 'Feedback · EventSphere', crumb: 'Feedback' }) %>
+<%
+  var f = form || {};
+  var day = function (d) { var x = new Date(d); return d && !isNaN(x) ? x.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'; };
+  var type = f.type === 'issue' ? 'issue' : 'suggestion';
+%>
+<link rel="stylesheet" href="/assets/css/feedback.css" />
+<link rel="stylesheet" href="/assets/css/exhibitor-dashboard.css" />
+
+<main class="page fb">
+
+  <header class="fb-head">
+    <h1>Feedback</h1>
+    <p>Send a suggestion or report an issue. The organizer will read it and reply here.</p>
+  </header>
+
+  <% if (sent) { %><div class="fb-alert fb-alert--ok">Thank you! Your feedback was sent to the organizer.</div><% } %>
+  <% if (error) { %><div class="fb-alert fb-alert--bad"><%= error %></div><% } %>
+
+  <section class="fb-panel">
+    <form action="<%= basePath %>/feedback" method="POST" class="fb-form">
+      <input type="hidden" name="_csrf" value="<%= typeof csrf !== 'undefined' ? csrf : '' %>" />
+
+      <div class="fb-field">
+        <span class="fb-label">What is this about?</span>
+        <div class="fb-choice">
+          <label><input type="radio" name="type" value="suggestion" <%= type === 'suggestion' ? 'checked' : '' %> /><span>Suggestion</span></label>
+          <label><input type="radio" name="type" value="issue" <%= type === 'issue' ? 'checked' : '' %> /><span>Report an issue</span></label>
+        </div>
+      </div>
+
+      <label class="fb-field">
+        <span class="fb-label">Subject</span>
+        <input type="text" name="subject" maxlength="120" value="<%= f.subject || '' %>" placeholder="Short title" required />
+      </label>
+
+      <label class="fb-field">
+        <span class="fb-label">Message</span>
+        <textarea name="message" rows="5" maxlength="1500" placeholder="Tell us what happened or what you would like to see" required><%= f.message || '' %></textarea>
+      </label>
+
+      <div class="fb-actions"><button type="submit" class="fb-btn">Send feedback</button></div>
+    </form>
+  </section>
+
+  <section class="fb-panel">
+    <h2 class="fb-title">Your previous feedback</h2>
+    <% if (!mine.length) { %>
+      <p class="fb-muted">You have not sent any feedback yet.</p>
+    <% } else { %>
+      <div class="xc-grid">
+        <% mine.forEach(function (m) { %>
+          <%- include('../partials/ex-card', { type: 'feedback', item: m, userView: true }) %>
+        <% }); %>
+      </div>
+    <% } %>
+  </section>
+
+</main>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    document.addEventListener('click', function (e) {
+      var o = e.target.closest ? e.target.closest('[data-xc-open]') : null;
+      if (o) {
+        var dlg = document.getElementById(o.getAttribute('data-xc-open'));
+        if (dlg && dlg.showModal) { dlg.showModal(); root.classList.add('xcm-lock'); dlg.scrollTop = 0; }
+        return;
+      }
+      var x = e.target.closest ? e.target.closest('[data-xc-close]') : null;
+      if (x) { var d = x.closest('dialog'); if (d) d.close(); return; }
+      if (e.target.classList && e.target.classList.contains('xcm')) e.target.close();
+    });
+    document.addEventListener('close', function (e) {
+      if (e.target.classList && e.target.classList.contains('xcm')) root.classList.remove('xcm-lock');
+    }, true);
+  })();
+</script>
+<%- include('../partials/footer') %>

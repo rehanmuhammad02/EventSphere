@@ -1,0 +1,165 @@
+<%- include('../partials/header', { title: ev.title + ' · EventSphere', crumb: 'Expos' }) %>
+<link rel="stylesheet" href="/assets/css/attendee-dashboard.css" />
+<%
+  var d = function (x, o) { return new Date(x).toLocaleDateString('en-GB', Object.assign({ timeZone: 'UTC' }, o)); };
+  var range = d(ev.startDate, { day: '2-digit', month: 'short' }) + ' – ' + d(ev.endDate, { day: '2-digit', month: 'short', year: 'numeric' });
+  var p = ev.over ? ['Ended', 'mute'] : (ev.status === 'ongoing' ? ['Live now', 'ok'] : ['Upcoming', 'info']);
+  var tabs = [['schedule', 'Schedule & sessions', sessionCount], ['exhibitors', 'Exhibitors', exhibitors.length], ['floor', 'Floor plan', tiles.length]];
+  var typeLabel = function (t) { return String(t || 'talk').replace(/^./, function (c) { return c.toUpperCase(); }); };
+  var base = '/attendee/expos/' + ev.id;
+%>
+<main class="page ad ax" data-tab="<%= tab %>">
+
+  <a class="ax-back" href="/attendee/expos">← All expos</a>
+
+  <header class="ax-hero ax-hero--hub" <% if (ev.image) { %>style="--ax-banner:url('<%= ev.image %>')"<% } %>>
+    <div class="ax-hero__txt">
+      <div class="ax-pills">
+        <span class="ax-pill ax-pill--glass <%= p[1] === 'ok' ? 'ax-pill--live' : '' %>"><span class="ax-dot"></span><%= p[0] %></span>
+        <% if (ev.theme) { %><span class="ax-pill ax-pill--glass"><%= ev.theme %></span><% } %>
+      </div>
+      <h1><%= ev.title %></h1>
+      <p class="ax-hero__meta"><span><%= range %></span><span><%= ev.startTime %><%= ev.endTime ? ' – ' + ev.endTime : '' %></span><span><%= ev.location %></span></p>
+      <% if (ev.description) { %><p class="ax-hero__desc"><%= ev.description %></p><% } %>
+    </div>
+    <div class="ax-hero__cta">
+      <% if (registered) { %>
+        <span class="ax-pill ax-pill--solid">✓ You are registered</span>
+        <a class="ax-btn ax-btn--white" href="/attendee/pass">My entry pass</a>
+      <% } else if (!ev.over) { %>
+        <form method="POST" action="<%= base %>/register">
+          <input type="hidden" name="_csrf" value="<%= csrf %>" />
+          <button class="ax-btn ax-btn--white" type="submit">Register for this expo</button>
+        </form>
+      <% } %>
+    </div>
+  </header>
+
+  <% if (flash) { %><div class="ax-alert ax-alert--<%= flash.kind %>" role="status"><%= flash.text %></div><% } %>
+  <% if (!registered && !ev.over) { %><div class="ax-alert ax-alert--info">Register for this expo to book sessions and save them to your plan.</div><% } %>
+
+  <div class="ax-tabs" role="tablist" aria-label="Expo sections">
+    <% tabs.forEach(function (t) { %>
+      <button type="button" role="tab" class="ax-tab <%= tab === t[0] ? 'is-on' : '' %>" id="tab-<%= t[0] %>" data-tab="<%= t[0] %>" aria-selected="<%= tab === t[0] %>" aria-controls="panel-<%= t[0] %>"><%= t[1] %> <span><%= t[2] %></span></button>
+    <% }); %>
+  </div>
+
+  <!-- ========== Schedule ========== -->
+  <section class="ax-panel" id="panel-schedule" role="tabpanel" aria-labelledby="tab-schedule" <%= tab === 'schedule' ? '' : 'hidden' %>>
+    <% if (!days.length) { %>
+      <div class="ax-empty">No sessions have been scheduled for this expo yet.</div>
+    <% } else { %>
+      <div class="ax-toolbar">
+        <div class="ax-chips" role="group" aria-label="Session type" id="axTypeChips">
+          <button type="button" class="ax-chip is-on" data-type="all">All</button>
+          <% types.forEach(function (t) { %><button type="button" class="ax-chip" data-type="<%= t %>"><%= typeLabel(t) %></button><% }); %>
+          <button type="button" class="ax-chip ax-chip--plan" data-type="mine">My plan</button>
+        </div>
+      </div>
+
+      <% days.forEach(function (g) { %>
+        <div class="ax-day" data-day>
+          <h2 class="ax-day__h"><%= d(g.day, { weekday: 'long', day: '2-digit', month: 'long' }) %></h2>
+          <div class="ax-sess-list">
+            <% g.items.forEach(function (s) { %>
+              <article class="ax-sess <%= s.past ? 'is-past' : '' %> <%= s.registered ? 'is-reg' : '' %>" id="s-<%= s.id %>" data-type="<%= s.type %>" data-mine="<%= (s.registered || s.saved) ? '1' : '0' %>">
+                <div class="ax-sess__time"><b><%= s.startTime %></b><span><%= s.endTime %></span></div>
+                <div class="ax-sess__body">
+                  <div class="ax-pills">
+                    <span class="ax-pill ax-pill--info"><%= typeLabel(s.type) %></span>
+                    <% if (s.registered) { %><span class="ax-pill ax-pill--solid">✓ Registered</span><% } %>
+                    <% if (s.saved) { %><span class="ax-pill ax-pill--warn">★ Saved</span><% } %>
+                    <% if (s.left !== null) { %><span class="ax-pill <%= s.left === 0 ? 'ax-pill--bad' : 'ax-pill--mute' %>"><%= s.left === 0 ? 'Full' : s.left + ' spots left' %></span><% } %>
+                  </div>
+                  <h3><%= s.title %></h3>
+                  <p class="ax-sub"><%= s.speaker ? s.speaker + ' · ' : '' %><%= s.hall %></p>
+                  <% if (s.description) { %><p class="ax-sess__desc"><%= s.description %></p><% } %>
+                </div>
+                <div class="ax-sess__act">
+                  <form method="POST" action="<%= base %>/sessions/<%= s.id %>/register">
+                    <input type="hidden" name="_csrf" value="<%= csrf %>" />
+                    <button type="submit" class="ax-btn <%= s.registered ? '' : 'ax-btn--primary' %> ax-btn--sm" <%= (!registered || (s.past && !s.registered)) ? 'disabled' : '' %> <% if (!registered) { %>title="Register for the expo first"<% } %>><%= s.registered ? 'Cancel registration' : 'Register' %></button>
+                  </form>
+                  <form method="POST" action="<%= base %>/sessions/<%= s.id %>/bookmark">
+                    <input type="hidden" name="_csrf" value="<%= csrf %>" />
+                    <button type="submit" class="ax-btn ax-btn--sm <%= s.saved ? 'ax-btn--warn' : '' %>" <%= (!registered || (s.past && !s.saved)) ? 'disabled' : '' %> aria-pressed="<%= s.saved %>"><%= s.saved ? '★ Saved' : '☆ Save' %></button>
+                  </form>
+                </div>
+              </article>
+            <% }); %>
+          </div>
+        </div>
+      <% }); %>
+      <div class="ax-empty" id="axSessNone" hidden>Nothing here yet. Save or register for a session to build your plan.</div>
+    <% } %>
+  </section>
+
+  <!-- ========== Exhibitors ========== -->
+  <section class="ax-panel" id="panel-exhibitors" role="tabpanel" aria-labelledby="tab-exhibitors" <%= tab === 'exhibitors' ? '' : 'hidden' %>>
+    <% if (!exhibitors.length) { %>
+      <div class="ax-empty">No exhibitors have confirmed a booth yet.</div>
+    <% } else { %>
+      <div class="ax-toolbar">
+        <label class="ax-search"><span class="ax-sr">Search exhibitors</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" id="axExSearch" placeholder="Search by company, product or keyword" autocomplete="off" />
+        </label>
+        <select class="ax-select" id="axExCat" aria-label="Category">
+          <option value="">All categories</option>
+          <% categories.forEach(function (c) { %><option value="<%= c.toLowerCase() %>"><%= c %></option><% }); %>
+        </select>
+        <span class="ax-count" id="axExCount" aria-live="polite"><%= exhibitors.length %> exhibitors</span>
+      </div>
+      <div class="ax-ex-grid" id="axExGrid">
+        <% exhibitors.forEach(function (x) { %>
+          <a class="ax-ex" href="/attendee/exhibitors/<%= x.id %>?event=<%= ev.id %>"
+             data-cat="<%= x.category.toLowerCase() %>" data-search="<%= (x.name + ' ' + x.category + ' ' + x.tagline + ' ' + x.products + ' ' + x.booths.join(' ')).toLowerCase() %>">
+            <div class="ax-tile ax-tile--sm">
+              <% if (x.logo) { %><img src="<%= x.logo %>" alt="" loading="lazy" referrerpolicy="no-referrer" /><% } else { %><b><%= x.name.charAt(0).toUpperCase() %></b><% } %>
+            </div>
+            <div class="ax-ex__txt">
+              <strong><%= x.name %></strong>
+              <span class="ax-sub"><%= x.category || 'Exhibitor' %><%= x.city ? ' · ' + x.city : '' %></span>
+              <% if (x.tagline) { %><span class="ax-ex__tag"><%= x.tagline %></span><% } %>
+              <span class="ax-pills"><% x.booths.forEach(function (b) { %><span class="ax-pill ax-pill--info">Booth <%= b %></span><% }); %></span>
+            </div>
+          </a>
+        <% }); %>
+      </div>
+      <div class="ax-empty" id="axExNone" hidden>No exhibitors match your search.</div>
+    <% } %>
+  </section>
+
+  <!-- ========== Floor plan ========== -->
+  <section class="ax-panel" id="panel-floor" role="tabpanel" aria-labelledby="tab-floor" <%= tab === 'floor' ? '' : 'hidden' %>>
+    <% if (!tiles.length) { %>
+      <div class="ax-empty">The floor plan has not been published yet.</div>
+    <% } else { %>
+      <div class="ax-toolbar">
+        <label class="ax-search"><span class="ax-sr">Find an exhibitor on the map</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" id="axFloorFind" placeholder="Find an exhibitor or booth number" autocomplete="off" />
+        </label>
+        <div class="ax-chips" role="group" aria-label="Zone" id="axZoneChips">
+          <button type="button" class="ax-chip is-on" data-zone="all">All zones</button>
+          <% zones.forEach(function (z) { %><button type="button" class="ax-chip" data-zone="<%= z %>"><%= z %></button><% }); %>
+        </div>
+      </div>
+      <div class="ax-legend" aria-hidden="true"><span><i class="ax-sw ax-sw--booked"></i>Exhibitor</span><span><i class="ax-sw ax-sw--reserved"></i>Reserved</span><span><i class="ax-sw ax-sw--free"></i>Available</span></div>
+      <div class="ax-floor" id="axFloor">
+        <% tiles.forEach(function (t) {
+             var tag = t.exId ? 'a' : 'div'; %>
+          <<%= tag %> class="ax-booth ax-booth--<%= t.status %>" data-zone="<%= t.zone %>" data-find="<%= (t.number + ' ' + t.company).toLowerCase() %>"
+            <% if (t.exId) { %>href="/attendee/exhibitors/<%= t.exId %>?event=<%= ev.id %>"<% } %> title="Booth <%= t.number %> · <%= t.zone %><%= t.size ? ' · ' + t.size : '' %>">
+            <b><%= t.number %></b>
+            <span><%= t.company || (t.status === 'available' ? 'Available' : (t.status === 'reserved' ? 'Reserved' : '')) %></span>
+            <small><%= t.zone %></small>
+          </<%= tag %>>
+        <% }); %>
+      </div>
+    <% } %>
+  </section>
+
+</main>
+<script src="/assets/js/attendee-explore.js" defer></script>
+<%- include('../partials/footer') %>
