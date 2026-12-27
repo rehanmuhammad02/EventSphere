@@ -7,7 +7,7 @@ const path = require('path');
 const cors = require('cors');
 const session = require('express-session');
 const { MongoStore } = require('connect-mongo');
-const passport = require('./config/passport');
+const passport = require('./Config/passport');
 const authController = require('./Controllers/authController');
 
 const app = express();
